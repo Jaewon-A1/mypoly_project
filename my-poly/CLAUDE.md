@@ -54,4 +54,4 @@
 
 ## 현재 상태
 
-Constitution 초안 작성 완료, 사용자 검토 대기 중이다. 검토 후 다음 단계는 Specify다. 기술 스택은 미정이다.
+Specify 초안(`specs/requirements.md`) 작성 완료, 사용자 검토 대기 중이다. 검토 후 다음 단계는 Plan이다. 기술 스택은 미정이다.
