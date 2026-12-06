@@ -1,0 +1,19 @@
+# 환경 변수 및 비밀값
+.env
+.env.*
+!.env.example
+
+# 개인 설정
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS / 편집기
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 로그
+*.log
+
+# 기술 스택별 항목은 Plan 단계에서 추가한다.
