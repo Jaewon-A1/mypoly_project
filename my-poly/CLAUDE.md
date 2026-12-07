@@ -36,7 +36,7 @@
 | 기능·화면 | `specs/requirements.md`의 해당 FR |
 | 정책 데이터 수집 | `specs/data-sources.md`, `specs/data-schema.md`, `specs/data-source-fallback-spec.md` (권한 미확인은 불허) |
 | 작업 목록 | `specs/tasks.md` |
-| 매칭·추천 | `specs/matching-spec.md`, `specs/data-schema.md` |
+| 매칭·추천 | `specs/matching-spec.md`, `specs/data-schema.md`, `specs/canonical-model.md`, 추적 `docs/traceability.md` |
 | 정책 조건 구조화·검증·검수 | `specs/policy-processing-spec.md`, `docs/youth-policy-api-analysis.md` |
 | AI 상담, 개인정보 | `specs/ai-counseling-spec.md` |
 | 구현 단계, 기술 스택 | `specs/plan.md` |
@@ -97,4 +97,4 @@ npm run verify         # 위 + 린트, 빌드, E2E, 의존성
 
 ## 현재 상태
 
-Implement 단계. Phase 1(개발 환경)과 TK-004 완료, Phase 2는 승인 전이다. 화면은 자리 화면뿐이다. DB·AI·배포는 미확정이다. 실제 정책 API는 승인 없이 호출하지 않는다. 최신 상태는 `docs/progress.md`를 따른다.
+Implement 단계. Phase 2(데이터·매칭·내부 API, 가상 데이터) 구현 완료, 검토 대기. Phase 3은 승인 전이며 화면은 자리 화면뿐이다. DB·AI·배포는 미확정이다. 실제 정책 API는 승인 없이 호출하지 않는다. 최신 상태는 `docs/progress.md`를 따른다.

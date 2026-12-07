@@ -4,24 +4,14 @@
 
 ## 지금 상태 (2026-12-07)
 
-**최신 (2026-12-07):** Phase 1 마무리(Hooks 실제 작동 확인) 후 Phase 2 착수(D-45). Phase 1 기록: `npm run verify` 실행 항목 8개 통과, 단위 테스트 21건·E2E 2건. Hooks 실제 차단 확인, Telemetry Disabled 확인. 아래 항목 중 이와 어긋나는 것은 이전 기록이다.
-
-- **SDD 단계:** Plan. 시스템 설계와 UI/UX 설계 초안 작성 완료, **사용자 승인 대기**. 다음은 Tasks
-- **기술 스택:** 후보 상태 (decisions의 TD-01~09)
-- **디자인 방향:** D안 Warm Intelligence **승인 완료** (D-24). 기준: [docs/design/](design/README.md)
-- **온통청년 API:** 연결 확인, 표본 분석 완료 ([분석](youth-policy-api-analysis.md)). 이용 조건 미해결
-- **코드:** `scripts/`의 연결 확인·정규화 초안과 `tests/`만 있음 (`src/` 비어 있음)
-- **현재 승인된 작업:** 대체 전략 설계와 명세 보완 (D-33~39), Mock 개발 준비
-- **데이터 시나리오:** Plan B. 운영기관 **문의 전**
-- **다음:** 기술 스택·설치 승인 → [tasks.md](../specs/tasks.md) I-0 (초안, 착수 전)
-- **명세와 다른 코드:** KI-14, KI-15
-- **보류:** 추가 API 호출, 대량 수집, DB 저장, 외부 AI 연동, 기술 스택 확정
-- **대기:** 운영기관 답변 ([data-sources 5.3](../specs/data-sources.md#53-운영기관-문의-항목-답변-전까지-미확정), 사용자 문의 예정)
-- **미실행:** 타입 검사, 매칭 엔진 평가, 구조화 평가 → I-0·I-1 작업에 반영
-- **코드 보완 필요:** 모집 상태 예외 (KI-14)
-- **검토 대기:** 기술 스택(TD-01~09), 시스템 설계 문서
-- **다음:** 구현 전에 기술 스택 승인, `tasks.md` 작성
-- **커밋:** Plan(`2f76b90`)까지 커밋됨. UI/UX 작업분은 커밋되지 않음. 커밋 제목은 "기술 스택 결정"이나 TD-01~09 확정 여부는 확인 전
+- **SDD 단계:** Implement. Phase 1 완료(커밋 `a287e68`), **Phase 2 구현 완료, 사용자 검토 대기** (커밋하지 않음, 푸시 안 함)
+- **Phase 2:** TK-101~108, 117, 118. 표준 데이터 구조([canonical-model](../specs/canonical-model.md)), 가상 정책, 매칭 엔진, 내부 API-01~03
+- **검증:** `npm run verify` 실행 항목 9개 통과. 단위 140, 통합 9, E2E 4. AC 연결 54/106, T 57/58 ([traceability](traceability.md))
+- **화면:** 자리 화면뿐 (Phase 3 미승인)
+- **데이터:** 가상 데이터만. 실제 출처는 전부 불허·비활성. 문의 초안 작성, **발송 전** ([inquiries](inquiries.md))
+- **결정 대기:** 소득 구간의 월·세전 기준, 온통청년 코드 대응, 맞춤도 설정값, 빠른 찾기 추가 질문(OQ-6), Phase 3 착수
+- **알려진 문제:** [known-issues.md](known-issues.md)
+- **보류:** 실제 API 호출·수집·저장, DB, 외부 AI, 배포
 
 ## 완료
 
@@ -34,6 +24,8 @@
 | 기술 스택·아키텍처 설계 | plan, architecture, database-design, api-spec, ai-architecture, security-spec | 승인 대기 |
 | UI/UX·디자인 시스템 설계 | ui-ux-spec, design-system, user-flow, wireframes | 디자인 방향 승인, 화면 명세 검토 중 |
 | D안 시안 렌더링 검사 | docs/design/README | 대비 통과, 구현 시 수정 7건 기록 |
+| Phase 1 마무리 (Hooks 확인) | 커밋 `a287e68` | 완료 |
+| Phase 2 데이터·매칭 | `src/domain`, `src/ingestion`, `src/server`, `data/mock` | 검토 대기 |
 
 ## 진행 중
 
@@ -41,8 +33,8 @@
 
 ## 미완료
 
-- Plan 승인, Tasks(`specs/tasks.md`)
-- Hooks, 검증 스크립트, 자동 평가 실행기
+- Phase 3~5
+- AI 평가, 접근성·화면 검증, V-37·38의 실제 차단, T-39
 - 온통청년 이용 조건 서면 확인 (사용자 작업, YQ-1)
 
 ## 테스트·평가 결과
@@ -52,6 +44,7 @@
 | 2026-12-07 | `node --test` (온통청년, 가상 응답) | 12건 통과, 0 실패 |
 | 2026-12-07 | 실제 API 연결 | 5회 호출 (정상 4, 의도한 403 1) |
 | 2026-12-07 | 타입 검사, AI 평가, `evals/` 자격 사례 | **실행 안 함** |
+| 2026-12-07 | Phase 2 `npm run verify` | 타입, 단위 140, 통합 9, 비밀값, 개인정보(정적), 린트, 빌드, E2E 4, 의존성 통과. AI 평가·접근성 미실행 |
 
 ## 추가 검토 사항
 

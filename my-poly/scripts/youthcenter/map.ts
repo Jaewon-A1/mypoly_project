@@ -3,7 +3,7 @@
 import {
   type ApplyPeriod, type Condition, type NormalizedPolicy,
   dedupKey, isNoRestrictionText, parseYmd, safeUrl, text,
-} from "../common/normalize.ts";
+} from "../../src/ingestion/normalize.ts";
 import type { PolicyRecord } from "./client.ts";
 
 const JOB: Record<string, string> = {

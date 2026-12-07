@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "vitest";
 import { createClient, interpret, MAX_CALLS_PER_RUN, scrub } from "../../scripts/youthcenter/client.ts";
-import type { Condition } from "../../scripts/common/normalize.ts";
+import type { Condition } from "../../src/ingestion/normalize.ts";
 import { mapPolicy } from "../../scripts/youthcenter/map.ts";
-import { parseYmd, recruitStatus, safeUrl, uniqueByExternalId, usableForVerdict } from "../../scripts/common/normalize.ts";
+import { parseYmd, recruitStatus, safeUrl, uniqueByExternalId, usableForVerdict } from "../../src/ingestion/normalize.ts";
 
 const fixture = readFileSync(new URL("../fixtures/youthcenter.synthetic.json", import.meta.url), "utf8");
 const KEY = "test-secret-key/+=";

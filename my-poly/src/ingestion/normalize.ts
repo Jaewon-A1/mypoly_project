@@ -1,4 +1,6 @@
-// 출처와 무관한 공통 정규화 (specs/data-schema.md). 출처별 모듈은 이 타입으로 변환한다.
+// 출처 원본을 다루는 정규화 도구와 변환 중간 형식. 서비스가 쓰는 표준 구조는 src/domain/model이다.
+import { applyInfoSchema } from "../domain/model/policy.ts";
+import { computeRecruit, type RecruitStatus } from "../domain/recruit.ts";
 
 export type ConstraintState = "none" | "specified" | "text_only" | "unknown";
 
@@ -25,7 +27,7 @@ export type ApplyPeriod = {
   text: string | null;
 };
 
-export type RecruitStatus = "upcoming" | "open" | "always" | "closed" | "unknown";
+export type { RecruitStatus };
 
 export type NormalizedPolicy = {
   sourceId: string;
@@ -82,13 +84,21 @@ export function safeUrl(v: unknown): string | null {
   }
 }
 
-/** today는 Asia/Seoul 기준 YYYY-MM-DD. 모집 상태는 저장하지 않고 조회할 때 계산한다. */
+/** 모집 상태 규칙은 domain/recruit.ts 하나만 쓴다. today는 Asia/Seoul 기준 YYYY-MM-DD. */
 export function recruitStatus(p: ApplyPeriod, today: string): RecruitStatus {
-  if (p.type === "always") return "always";
-  if (p.type === "closed") return "closed";
-  if (p.type !== "fixed" || !p.start || !p.end) return "unknown";
-  if (today < p.start) return "upcoming";
-  return today <= p.end ? "open" : "closed";
+  const info = applyInfoSchema.parse({ periodType: p.type, start: p.start, end: p.end, text: p.text, ...detectNotices(p.text) });
+  return computeRecruit(info, { date: today, time: "00:00" }).status;
+}
+
+/** 원문의 조기 마감·연장·회차 표현 (표현 목록은 제안, PP-3) */
+export function detectNotices(t: string | null) {
+  const v = t ?? "";
+  return {
+    firstCome: /선착순/.test(v),
+    budgetLimited: /예산\s*(이\s*)?소진/.test(v),
+    extensionMentioned: /연장|추가\s*모집/.test(v),
+    multipleRounds: /\d\s*(차|회차)|수시\s*모집|분기별/.test(v),
+  };
 }
 
 export function dedupKey(parts: (string | null | undefined)[]): string {

@@ -36,6 +36,8 @@
 
 ## 2. 공통 타입
 
+**구현 기준(D-47):** 프로필·정책 타입은 [canonical-model.md](canonical-model.md)와 `src/domain/model/`이 원본이다. 아래는 초안 당시의 요약이며 `employment`·`region`·`education`은 여러 필드로 나뉘었고 `status`에 `not_applicable`이 추가되었다. `group`에는 `other_region`(D-41)이 있고, API-03 응답은 `otherRegion`, `excluded.lowRelevance`, `expansion.items`·`fieldsToCheck`·`shortage`, `isMock`을 포함한다. `questions`는 OQ-6 결정 전까지 빈 배열이다.
+
 ```ts
 type Field<T> = { value?: T; status: "confirmed"|"unconfirmed"|"conflict"|"unknown"|"skipped";
                   origin?: "form"|"text"|"answer"|"edit"; precision?: "exact"|"approx"|"range" };
@@ -155,3 +157,4 @@ type Evaluation = {
 | 날짜 | 내용 |
 |---|---|
 | 2026-12-07 | 초안 작성 |
+| 2026-12-07 | Phase 2 구현 반영 (2절) |

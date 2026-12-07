@@ -1,6 +1,6 @@
 # Tasks: 세부 개발 작업
 
-> 상태: Phase 1과 TK-004 완료(검토 대기). Phase 2 이후는 계획이며 **착수 승인 전**
+> 상태: Phase 1 완료. Phase 2 구현 완료(검토 대기, D-45). Phase 3 이후는 **착수 승인 전**
 > 최종 수정: 2026-12-07
 
 ## 1. 규칙
@@ -45,16 +45,16 @@ Phase 5: 별도 승인 (501~506)
 | ID | 목적 | 요구사항 | 선행 | 대상 파일 | 외부 | 상태 |
 |---|---|---|---|---|---|---|
 | TK-004 | 확인 안 된 연령·지역의 자동 판정 제거 | AC-16-3, D-33 | 002 | `scripts/youthcenter/map.ts`, `scripts/common/normalize.ts` | 없음 | 완료 |
-| TK-101 | 공통 정책·조건·검증 상태·프로필 타입 | data-schema 2~6, 9 | 003 | `src/domain/` (기존 `scripts/common` 이동) | 없음 | 대기 |
-| TK-118 | 출처 Adapter 인터페이스 | FR-17 | 101 | `src/ingestion/` | 없음 | 대기 |
-| TK-102 | 가상 정책·지역 표본 | NFR-11 | 101 | `data/mock/` | 없음 | 대기 |
-| TK-103 | 출처 등록부·권한 검사·Mock 저장소 | FR-17, AC-17-1~5 | 118, 102 | `src/server/repositories/`, `src/ingestion/` | 없음 | 대기 |
-| TK-117 | 검증 수준·근거·검수 상태 관리 | FR-16, AC-16-1·2·4·7 | 101 | `src/domain/verification` | 없음 | 대기 |
-| TK-104 | 자격 검증 엔진 | FR-04, AC-16-3·6 | 117, 102 | `src/domain/eligibility` | 없음 | 대기 |
-| TK-105 | 모집 상태와 예외(상시·연장·예산 소진) | AC-05-17 | 101 | `src/domain/recruit` | 없음 | 대기 |
-| TK-106 | 맞춤도·A~D 분류·정렬·타지역 분리 | FR-05 | 104, 105 | `src/domain/ranking` | 없음 | 대기 |
-| TK-107 | 탐색 범위 확장 | FR-09 | 106 | `src/domain/expansion` | 없음 | 대기 |
-| TK-108 | 내부 API-01~03 | api-spec | 103, 106 | `src/app/api/` | 없음 | 대기 |
+| TK-101 | 공통 정책·조건·검증 상태·프로필 타입 | data-schema 2~6, 9 | 003 | `src/domain/` (기존 `scripts/common` 이동) | 없음 | 완료 (검토 대기) |
+| TK-118 | 출처 Adapter 인터페이스 | FR-17 | 101 | `src/ingestion/` | 없음 | 완료 |
+| TK-102 | 가상 정책·지역 표본 | NFR-11 | 101 | `data/mock/` | 없음 | 완료 |
+| TK-103 | 출처 등록부·권한 검사·Mock 저장소 | FR-17, AC-17-1~5 | 118, 102 | `src/server/repositories/`, `src/ingestion/` | 없음 | 완료 (저장·AI 전송 차단은 검사 함수까지) |
+| TK-117 | 검증 수준·근거·검수 상태 관리 | FR-16, AC-16-1·2·4·7 | 101 | `src/domain/verification` | 없음 | 완료 (검수 화면·저장 없음) |
+| TK-104 | 자격 검증 엔진 | FR-04, AC-16-3·6 | 117, 102 | `src/domain/eligibility` | 없음 | 완료 |
+| TK-105 | 모집 상태와 예외(상시·연장·예산 소진) | AC-05-17 | 101 | `src/domain/recruit` | 없음 | 완료 (KI-14 해소) |
+| TK-106 | 맞춤도·A~D 분류·정렬·타지역 분리 | FR-05 | 104, 105 | `src/domain/ranking` | 없음 | 완료 |
+| TK-107 | 탐색 범위 확장 | FR-09 | 106 | `src/domain/expansion` | 없음 | 완료 |
+| TK-108 | 내부 API-01~03 | api-spec | 103, 106 | `src/app/api/` | 없음 | 완료 (이용 제한 미구현, KI-24) |
 
 | ID | 구현 범위 | 인수 기준 | 검증 | 추가 완료 조건 |
 |---|---|---|---|---|
@@ -134,5 +134,5 @@ Phase 5: 별도 승인 (501~506)
 ## 8. 미결
 
 - 빠른 정책 찾기에 추가 질문을 넣는지 (requirements OQ-6): 넣으면 TK-112 뒤에 작업 추가
-- 취업·학력 선택지, 소득 구간 (OQ-3): TK-111 전에 필요
+- 취업·학력 선택지, 소득 구간 (OQ-3): 초안 작성([canonical-model 5절](canonical-model.md)), TK-111 전에 확정 필요
 - CI(GitHub Actions): 승인 시 TK-005에 추가

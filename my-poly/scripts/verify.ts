@@ -7,6 +7,7 @@ const mode = process.argv[2] === "full" ? "full" : "quick";
 const steps: [string, string, boolean][] = [
   ["타입 검사", "typecheck", true],
   ["단위 테스트", "test", true],
+  ["통합 테스트 (API·Mock 저장소)", "test:int", true],
   ["비밀값 검사", "check:secrets", true],
   ["개인정보 정적 검사", "check:privacy", true],
   ["ESLint", "lint", false],
@@ -15,10 +16,8 @@ const steps: [string, string, boolean][] = [
   ["의존성 취약점", "check:deps", false],
 ];
 const NOT_IMPLEMENTED = [
-  "통합 테스트 (API·저장소 없음)",
-  "데이터 이용 권한 검증 (V-34~38, TK-103)",
-  "신청 자격·분류 검증 (V-05·V-41~43, TK-104·106)",
-  "AI 평가 (E-01~19)",
+  "저장·AI 전송 직전의 권한 차단 (V-37·38: 저장소·AI 호출 없음, 검사 함수만 테스트)",
+  "AI 평가 (E-01~19, 자격 사례 evals/cases/eligibility.jsonl만 단위 테스트에서 실행)",
   "접근성·화면 검증 (V-12~22)",
 ];
 

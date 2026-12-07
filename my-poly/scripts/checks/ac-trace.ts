@@ -3,7 +3,11 @@ import { projectFiles } from "./files.ts";
 
 const files = projectFiles();
 const read = (path: string) => files.find((f) => f.path === path)?.content ?? "";
-const tests = files.filter((f) => /^tests\/.*\.(test|spec)\.ts$/.test(f.path)).map((f) => f.content).join("\n");
+// 주석에 적힌 ID는 세지 않고 test() 제목과 평가 사례를 도는 test.each의 사례만 센다.
+const titles = files
+  .filter((f) => /^tests\/.*\.(test|spec)\.ts$/.test(f.path))
+  .flatMap((f) => [...f.content.matchAll(/^\s*test\(\s*(["'`])(.*?)\1/gm)].map((m) => m[2]!));
+const tests = titles.join("\n");
 
 const groups: [string, string[]][] = [
   ["인수 기준(AC)", [...read("specs/requirements.md").matchAll(/^- (AC-\d\d-\d+):/gm)].map((m) => m[1]!)],
@@ -12,5 +16,7 @@ const groups: [string, string[]][] = [
 
 for (const [name, ids] of groups) {
   const covered = ids.filter((id) => new RegExp(`${id}(?!\\d)`).test(tests));
-  console.log(`${name}: 테스트에 연결 ${covered.length} / 전체 ${ids.length}${covered.length ? ` (${covered.join(", ")})` : ""}`);
+  const missing = ids.filter((id) => !covered.includes(id));
+  console.log(`${name}: 테스트에 연결 ${covered.length} / 전체 ${ids.length}`);
+  console.log(`  연결 없음: ${missing.join(", ") || "-"}`);
 }
