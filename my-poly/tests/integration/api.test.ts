@@ -20,6 +20,12 @@ describe("API-01 목록", () => {
     const housing = await (await list("?category=housing&regionCode=GG-ANYANG&status=open")).json();
     expect(housing.items.map((i: { id: string }) => i.id)).toEqual(["M08", "M14", "M34"]);
   });
+  test("검색어는 제목·소개·혜택에서 찾고 40자를 넘으면 400", async () => {
+    const found = await (await list(`?q=${encodeURIComponent("월세")}`)).json();
+    expect(found.items.map((i: { id: string }) => i.id)).toEqual(["M08"]);
+    expect((await (await list("?q=zzzz")).json()).total).toBe(0);
+    expect((await list(`?q=${"a".repeat(41)}`)).status).toBe(400);
+  });
   test("정의되지 않은 쿼리와 범위 밖 값은 400", async () => {
     for (const q of ["?name=x", "?pageSize=51", "?page=0", "?category=zzz"]) expect((await list(q)).status, q).toBe(400);
   });
@@ -48,7 +54,9 @@ describe("API-03 매칭", () => {
     const body = await res.json();
     expect(Object.keys(body.groups)).toEqual(["A", "B", "C", "D"]);
     expect(body.groups.A.length).toBeGreaterThan(0);
-    expect([body.isMock, body.partial, body.questions]).toEqual([true, false, []]);
+    expect([body.isMock, body.partial]).toEqual([true, false]);
+    expect(body.questions.length).toBeGreaterThan(0);
+    expect(body.questions.length).toBeLessThanOrEqual(2);
     expect(body.excluded).toBeUndefined();
     const withExcluded = await (await post({ profile: U1, include: ["excluded"], policyIds: ["M06", "M23"] })).json();
     expect([withExcluded.excluded.ineligible.length, withExcluded.excluded.closed.length]).toEqual([1, 1]);

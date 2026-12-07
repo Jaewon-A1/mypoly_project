@@ -38,7 +38,7 @@
 | 작업 목록 | `specs/tasks.md` |
 | 매칭·추천 | `specs/matching-spec.md`, `specs/data-schema.md`, `specs/canonical-model.md`, 추적 `docs/traceability.md` |
 | 정책 조건 구조화·검증·검수 | `specs/policy-processing-spec.md`, `docs/youth-policy-api-analysis.md` |
-| AI 상담, 개인정보 | `specs/ai-counseling-spec.md` |
+| AI 상담, 개인정보 | `specs/ai-counseling-spec.md`, 위기 대응 `specs/crisis-response-spec.md` |
 | 구현 단계, 기술 스택 | `specs/plan.md` |
 | 구조, DB, API, 보안 | `specs/architecture.md`, `database-design.md`, `api-spec.md`, `security-spec.md` |
 | AI 구현 구조 | `specs/ai-architecture.md` |
@@ -97,4 +97,4 @@ npm run verify         # 위 + 린트, 빌드, E2E, 의존성
 
 ## 현재 상태
 
-Implement 단계. Phase 2(데이터·매칭·내부 API, 가상 데이터) 구현 완료, 검토 대기. Phase 3은 승인 전이며 화면은 자리 화면뿐이다. DB·AI·배포는 미확정이다. 실제 정책 API는 승인 없이 호출하지 않는다. 최신 상태는 `docs/progress.md`를 따른다.
+Implement 단계. Phase 3(화면, 가상 데이터) 구현 완료, 검토 대기. Phase 4(AI 상담)는 설계 초안만 있고 구현은 승인 전이다. DB·AI·배포는 미확정이다. 실제 정책 API는 승인 없이 호출하지 않는다. 최신 상태는 `docs/progress.md`를 따른다.

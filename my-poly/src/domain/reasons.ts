@@ -24,6 +24,7 @@ const CHECK_TEXT: Partial<Record<ReasonCode, (label: string) => string>> = {
   missing_input: (l) => `${l} 정보를 알려 주시면 확인할 수 있어요`,
   imprecise_input: (l) => `${l} 구간이 기준에 걸쳐 있어 정확한 금액 확인이 필요해요`,
   period_mismatch: (l) => `${l} 기준 기간(월·연)이 달라 확인이 필요해요`,
+  basis_mismatch: (l) => `${l} 산정 기준(세후·소득인정액 등)이 달라 확인이 필요해요`,
   no_reference_data: (l) => `${l} 기준값이 없어 공식 공고 확인이 필요해요`,
   unverified: (l) => `${l} 조건은 아직 검수 전이라 공식 공고 확인이 필요해요`,
   conflict: (l) => `${l} 조건의 출처 정보가 서로 달라 확인이 필요해요`,
@@ -89,6 +90,10 @@ export function buildReasons(input: {
   if (group === "other_region") guidance.push("거주 요건을 공식 공고에서 확인해 주세요");
   if (conditions.some((c) => c.notes.includes("legacy_region_check_original"))) {
     guidance.push("행정구역 개편 전 기준이라 공고 원문을 확인해 주세요");
+  }
+
+  if (conditions.some((c) => c.notes.includes("mock_reference_table"))) {
+    guidance.push("실제 고시가 아닌 가상 기준 중위소득 표로 비교한 체험 결과예요");
   }
 
   return {

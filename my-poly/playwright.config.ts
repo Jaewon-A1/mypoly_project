@@ -10,6 +10,7 @@ export default defineConfig({
   use: { baseURL: `http://127.0.0.1:${port}` },
   projects: [
     { name: "mobile-360", use: { ...devices["Desktop Chrome"], viewport: { width: 360, height: 740 } } },
+    { name: "tablet-768", use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 } } },
     { name: "desktop-1280", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
   ],
   // 먼저 `npm run build`가 필요하다.

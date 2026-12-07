@@ -57,6 +57,8 @@ const incomeValue = z
     minInclusive: z.boolean().default(true),
     maxInclusive: z.boolean().default(true),
     period: z.enum(["monthly", "annual"]).optional(),
+    /** 정책의 산정 기준. 사용자 입력은 월평균 세전 소득이다 (D-50). */
+    taxBasis: z.enum(["pre_tax", "after_tax", "recognized"]).default("pre_tax"),
     /** 기준 중위소득 적용 연도 */
     year: z.number().int().min(2000).max(2100).optional(),
   })

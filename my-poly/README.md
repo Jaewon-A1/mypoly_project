@@ -18,7 +18,7 @@ AI 제공업체의 데이터 처리 정책, 개인정보 국외 이전, 미성�
 
 ## 진행 상태
 
-SDD(명세 주도 개발) 방식으로 진행합니다. 매칭 엔진과 내부 API는 **가상 데이터**로 동작하며, 화면은 아직 자리 화면입니다.
+SDD(명세 주도 개발) 방식으로 진행합니다. 빠른 정책 찾기부터 상세까지 **가상 데이터**로 체험할 수 있습니다. 실제 정책이 아니며 신청할 수 없습니다.
 
 | 단계 | 상태 |
 |---|---|
@@ -26,7 +26,7 @@ SDD(명세 주도 개발) 방식으로 진행합니다. 매칭 엔진과 내부 
 | 2. Specify | 요구사항, 데이터 출처·구조, 매칭, AI 상담 명세 초안 작성 |
 | 3. Plan | 디자인 방향 승인([Warm Intelligence](docs/design/README.md)), 시스템 설계 검토 중, 기술 스택 승인 대기 |
 | 4. Tasks | Phase 1~5 작업 목록 작성 |
-| 5. Implement | Phase 1 완료, Phase 2(데이터·매칭·내부 API, 가상 데이터) 검토 대기 |
+| 5. Implement | Phase 1·2 완료, Phase 3(화면, 가상 데이터) 검토 대기 |
 | 6. Validate | 시작 전 |
 
 ## 개발 환경
@@ -38,6 +38,7 @@ npm install
 npx playwright install chromium
 npm run dev        # http://localhost:3000
 npm run verify     # 전체 검사
+npm run build && npm run screenshots   # 360·768·1280 화면 캡처 → screenshots/
 ```
 
 ## 문서

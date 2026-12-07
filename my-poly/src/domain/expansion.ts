@@ -2,6 +2,7 @@
 import { MATCH_CONFIG, RELATED_CATEGORIES } from "./config.ts";
 import type { Policy } from "./model/policy.ts";
 import type { Profile } from "./model/profile.ts";
+import { fieldsToCheck } from "./questions.ts";
 import type { Evaluation } from "./ranking.ts";
 
 export type ExpansionStep = "related_category" | "nationwide" | "open_to_other_region" | "general_audience" | "program_or_center" | "upcoming";
@@ -13,28 +14,6 @@ export type Expansion = {
   fieldsToCheck: string[];
   shortage: { message: string; dataAsOf: string | null; policyCount: number } | null;
 };
-
-const FIRST_FIELDS = ["age", "residenceRegion", "employmentStatus"];
-
-/** matching 5.1: 이미 확정했거나 건너뛴 항목, 미충족이 있는 정책만을 위한 항목은 묻지 않는다. */
-function fieldsToCheck(profile: Profile, all: Evaluation[]): string[] {
-  const count = new Map<string, number>();
-  for (const e of all) {
-    if (e.verdict !== "needs_check" || e.excludedReason) continue;
-    const weight = e.fit.highRelevance ? 1000 : 1;
-    for (const f of new Set(e.conditions.flatMap((c) => c.missingFields))) count.set(f, (count.get(f) ?? 0) + weight);
-  }
-  const answered = (name: string) => {
-    const [head, key] = name.split(".");
-    const record = profile as unknown as Record<string, { status?: string } | undefined>;
-    const field = key ? (profile.sensitive as Record<string, { status: string } | undefined>)[key] : record[head!];
-    return field?.status === "skipped" || field?.status === "not_applicable";
-  };
-  const rank = (f: string) => (FIRST_FIELDS.includes(f) ? FIRST_FIELDS.indexOf(f) : FIRST_FIELDS.length);
-  return [...count.keys()]
-    .filter((f) => !answered(f))
-    .sort((a, b) => rank(a) - rank(b) || count.get(b)! - count.get(a)! || a.localeCompare(b));
-}
 
 function stepFor(profile: Profile, p: Policy, e: Evaluation): ExpansionStep | null {
   if (profile.interests.some((i) => RELATED_CATEGORIES[i].includes(p.categoryPrimary))) return "related_category";

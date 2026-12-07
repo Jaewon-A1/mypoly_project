@@ -10,6 +10,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // 개발 서버가 AGENTS.md 같은 에이전트 지침 파일을 만들지 않게 한다. 프로젝트 지침은 CLAUDE.md가 원본이다.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

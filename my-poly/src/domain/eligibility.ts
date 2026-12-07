@@ -11,7 +11,7 @@ export type Verdict = "eligible" | "needs_check" | "ineligible";
 export type ReasonCode =
   | "met" | "unmet" | "no_restriction"
   | "unverified" | "conflict" | "text_only" | "no_data"
-  | "missing_input" | "imprecise_input" | "period_mismatch" | "no_reference_data"
+  | "missing_input" | "imprecise_input" | "period_mismatch" | "basis_mismatch" | "no_reference_data"
   | "boundary_basis" | "extension_possible" | "upper_region_only" | "residence_period";
 
 export type ConditionResult = {
@@ -30,7 +30,7 @@ export type ConditionResult = {
   alternative: boolean;
   /** 시간이 지나거나 상태가 바뀌면 충족할 수 있는 미충족 (matching 4.3) */
   changeable: boolean;
-  notes: ("legacy_region_check_original")[];
+  notes: ("legacy_region_check_original" | "mock_reference_table")[];
   minAge?: number | undefined;
 };
 
@@ -158,6 +158,8 @@ function income(v: ConditionValue<"income">, p: Profile, policy: Policy, ctx: El
     if (premium === undefined) return check("missing_input", "healthInsuranceMonthly");
     return compareRange({ min: premium, max: premium === 0 ? 0 : premium + 1 }, v);
   }
+  // 세후 소득·소득인정액 등은 세전 입력으로 계산하지 않는다.
+  if (v.taxBasis !== "pre_tax") return check("basis_mismatch", field);
   const range: MoneyRange | undefined = confirmed(p[field]);
   if (v.method === "amount") {
     if (!range) return check("missing_input", field);
@@ -173,11 +175,12 @@ function income(v: ConditionValue<"income">, p: Profile, policy: Policy, ctx: El
   const row = ctx.medianIncome.rows.find((r) => r.year === v.year && r.householdSize === size);
   if (!row || (!ctx.medianIncome.official && !policy.isMock)) return check("no_reference_data");
   const limit = (pct: number) => Math.floor((row.monthlyAmount * pct) / 100);
-  return compareRange(range, {
+  const outcome = compareRange(range, {
     ...v,
     min: v.min === undefined ? undefined : limit(v.min),
     max: v.max === undefined ? undefined : limit(v.max),
   });
+  return ctx.medianIncome.official ? outcome : { ...outcome, notes: ["mock_reference_table"] };
 }
 
 function household(v: ConditionValue<"household">, p: Profile): Outcome {
@@ -201,7 +204,9 @@ function evaluateValue(c: Condition, p: Profile, policy: Policy, ctx: Eligibilit
     case "income": return income(c.value!, p, policy, ctx);
     case "asset": {
       // 가구 자산은 입력 항목이 없어 개인 자산으로 대신하지 않는다.
-      const mine = c.value!.basis === "personal" ? confirmed(p.assets) : undefined;
+      // 답해도 해결되지 않으므로 질문 대상으로 내지 않는다.
+      if (c.value!.basis !== "personal") return check("no_reference_data");
+      const mine = confirmed(p.assets);
       if (mine === undefined) return check("missing_input", "assets");
       return mine <= c.value!.max ? MET : UNMET;
     }
@@ -222,7 +227,7 @@ const KIND_LABEL: Record<Condition["kind"], string> = {
 };
 const BASIS_LABEL = { residence: "거주 지역", workplace: "근무 지역", school: "학교 소재지", business: "사업장 소재지" };
 
-function labelOf(c: Condition, role: ConditionResult["role"]): string {
+export function labelOf(c: Condition, role: ConditionResult["role"]): string {
   const name =
     c.kind === "region" && c.value ? BASIS_LABEL[c.value.basis]
     : c.kind === "income" && c.value ? (c.value.basis === "personal" ? "개인 소득" : "가구 소득")

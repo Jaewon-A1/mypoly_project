@@ -63,7 +63,7 @@ export const EDUCATION_OPTIONS = {
 } as const;
 
 const M = 10_000;
-/** 월 소득(세전) 구간. 기간과 세전 기준은 (제안)이며 개인·가구에 같은 구간을 쓰되 질문을 분리한다. */
+/** 월평균 세전 소득 구간 (D-50). min 이상 max 미만. 개인·가구에 같은 구간을 쓰되 질문을 분리한다. */
 export const INCOME_BANDS: { id: string; label: string; range: MoneyRange }[] = [
   { id: "none", label: "소득 없음", range: { min: 0, max: 0, period: "monthly" } },
   { id: "under_100", label: "100만 원 미만", range: { min: 1, max: 100 * M, period: "monthly" } },
@@ -75,6 +75,6 @@ export const INCOME_BANDS: { id: string; label: string; range: MoneyRange }[] = 
 ];
 
 export const INCOME_QUESTIONS = {
-  personalIncome: "나 혼자의 한 달 소득(세금 떼기 전)은 어느 정도인가요?",
-  householdIncome: "함께 사는 가족 모두의 한 달 소득(세금 떼기 전)은 어느 정도인가요?",
+  personalIncome: "나 혼자의 월평균 소득(세금 떼기 전)은 어느 정도인가요?",
+  householdIncome: "함께 사는 가족 모두의 월평균 소득(세금 떼기 전)은 어느 정도인가요?",
 } as const;

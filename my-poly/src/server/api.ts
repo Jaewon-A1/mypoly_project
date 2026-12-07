@@ -1,6 +1,6 @@
 // 내부 API-01~03 (specs/api-spec.md). 요청 내용과 프로필은 저장하지도 기록하지도 않는다.
 import { z } from "zod";
-import type { EligibilityContext } from "../domain/eligibility.ts";
+import { type EligibilityContext, labelOf } from "../domain/eligibility.ts";
 import { match } from "../domain/match.ts";
 import { categorySchema } from "../domain/model/common.ts";
 import { leaves, type Policy } from "../domain/model/policy.ts";
@@ -52,7 +52,7 @@ const dataAsOf = (policies: Policy[]) => policies.map((p) => p.verifiedAt).sort(
 function card(p: Policy, now: Now) {
   return {
     id: p.id, isMock: p.isMock, title: p.title, type: p.type, summary: p.summary,
-    categoryPrimary: p.categoryPrimary, operatorName: p.operatorName,
+    categoryPrimary: p.categoryPrimary, operatorName: p.operatorName, benefitText: p.benefitText,
     recruit: computeRecruit(p.apply, now), sourceUrl: p.sourceUrl, verifiedAt: p.verifiedAt,
   };
 }
@@ -61,6 +61,7 @@ const listQuery = z.strictObject({
   category: categorySchema.optional(),
   regionCode: z.string().max(40).optional(),
   status: z.enum(["upcoming", "open", "always", "closed", "unknown"]).optional(),
+  q: z.string().trim().max(40).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });
@@ -70,7 +71,8 @@ export function listPolicies(request: Request, deps: ApiDeps): Response {
   if (!query.success) return invalid(query.error);
   const data = load(deps);
   if (data.status === "unavailable") return fail("DATA_UNAVAILABLE");
-  const { category, regionCode, status, page, pageSize } = query.data;
+  const { category, regionCode, status, q, page, pageSize } = query.data;
+  const needle = q?.toLowerCase();
   const now = deps.now();
   // 거르기는 목록만 좁힌다. 지역 조건이 확인되지 않은 정책은 빼지 않는다.
   const outside = (p: Policy) =>
@@ -82,7 +84,8 @@ export function listPolicies(request: Request, deps: ApiDeps): Response {
     (p) =>
       (!category || p.categoryPrimary === category) &&
       (!status || computeRecruit(p.apply, now).status === status) &&
-      (!regionCode || !outside(p)),
+      (!regionCode || !outside(p)) &&
+      (!needle || `${p.title} ${p.summary ?? ""} ${p.benefitText ?? ""}`.toLowerCase().includes(needle)),
   );
   return json({
     items: items.slice((page - 1) * pageSize, page * pageSize).map((p) => card(p, now)),
@@ -97,13 +100,13 @@ export function getPolicy(id: string, deps: ApiDeps): Response {
   if (!p) return fail("NOT_FOUND");
   const conditions = (["required", "exclusions"] as const).flatMap((role) =>
     leaves(p.eligibility[role]).map((c) => ({
-      id: c.id, kind: c.kind, role, constraintState: c.constraintState, originalText: c.originalText,
+      id: c.id, kind: c.kind, label: labelOf(c, role === "required" ? "required" : "exclusion"), role, constraintState: c.constraintState, originalText: c.originalText,
       verificationLevel: c.verificationLevel, anomaly: c.anomaly,
     })),
   );
   return json({
     ...card(p, deps.now()),
-    benefitText: p.benefitText, apply: p.apply, applyMethod: p.applyMethod, documents: p.documents,
+    apply: p.apply, applyMethod: p.applyMethod, documents: p.documents,
     contact: p.contact, applyUrl: p.applyUrl, audience: p.audience, conditions, preferences: p.eligibility.preferences,
     verification: {
       level: policyLevel(p), completeness: p.eligibility.completeness, anomaly: p.anomaly,
@@ -138,8 +141,6 @@ export async function matchPolicies(request: Request, deps: ApiDeps): Promise<Re
   return json({
     ...result,
     excluded: include.includes("excluded") ? result.excluded : undefined,
-    // 빠른 정책 찾기의 추가 질문은 미결정 (requirements OQ-6)
-    questions: [],
     partial: data.status === "partial",
     isMock: policies.every((p) => p.isMock),
   });

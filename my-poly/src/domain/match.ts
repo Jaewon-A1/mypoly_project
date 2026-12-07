@@ -3,13 +3,20 @@ import { MATCH_CONFIG } from "./config.ts";
 import { evaluateEligibility, type EligibilityContext } from "./eligibility.ts";
 import { expand, type Expansion } from "./expansion.ts";
 import { evaluateFit } from "./fit.ts";
-import type { Policy } from "./model/policy.ts";
+import { leaves, type Policy } from "./model/policy.ts";
 import type { Profile } from "./model/profile.ts";
+import { nextQuestions, type Question } from "./questions.ts";
 import { classify, sortGroup, type Evaluation } from "./ranking.ts";
 import { buildReasons, FINAL_NOTICE } from "./reasons.ts";
 import { computeRecruit, type Now } from "./recruit.ts";
 
 export type MatchContext = EligibilityContext & { now: Now };
+
+function regionScope(p: Policy): Evaluation["regionScope"] {
+  const regions = leaves(p.eligibility.required).flatMap((c) => (c.kind === "region" && c.value ? [c.value] : []));
+  if (regions.some((r) => r.scope === "restricted")) return "local";
+  return regions.some((r) => r.scope === "nationwide") ? "nationwide" : "unknown";
+}
 
 export function evaluatePolicy(profile: Profile, policy: Policy, ctx: MatchContext): Evaluation {
   // 자격과 맞춤도는 서로의 결과를 받지 않고 따로 계산한 뒤 분류에서만 합친다.
@@ -19,6 +26,7 @@ export function evaluatePolicy(profile: Profile, policy: Policy, ctx: MatchConte
   const { group, excludedReason } = classify(policy, profile, eligibility, fit, recruit);
   return {
     policyId: policy.id, title: policy.title, categoryPrimary: policy.categoryPrimary, isMock: policy.isMock,
+    benefitText: policy.benefitText, regionScope: regionScope(policy),
     sourceUrl: policy.sourceUrl, verifiedAt: policy.verifiedAt,
     verdict: eligibility.verdict, group, excludedReason, recruit, conditions: eligibility.conditions, fit,
     reasons: buildReasons({ policy, profile, eligibility, fit, recruit, group }),
@@ -30,6 +38,7 @@ export type MatchResult = {
   otherRegion: Evaluation[];
   excluded: Record<"ineligible" | "closed" | "lowRelevance", Evaluation[]>;
   expansion: Expansion;
+  questions: Question[];
   dataAsOf: string | null;
   configVersion: string;
   notice: string;
@@ -46,6 +55,7 @@ export function match(profile: Profile, policies: Policy[], ctx: MatchContext): 
     otherRegion: of("other_region"),
     excluded: { ineligible: excluded("ineligible"), closed: excluded("closed"), lowRelevance: excluded("low_relevance") },
     expansion: expand(profile, policies, all, dataAsOf),
+    questions: nextQuestions(profile, all),
     dataAsOf,
     configVersion: MATCH_CONFIG.version,
     notice: FINAL_NOTICE,

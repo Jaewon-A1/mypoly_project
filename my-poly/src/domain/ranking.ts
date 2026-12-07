@@ -33,6 +33,9 @@ export type Evaluation = {
   title: string;
   categoryPrimary: Policy["categoryPrimary"];
   isMock: boolean;
+  benefitText: string | null;
+  /** 거주 지역 제한의 형태 (결과 화면의 거르기용) */
+  regionScope: "nationwide" | "local" | "unknown";
   sourceUrl: string;
   verifiedAt: string;
   verdict: Eligibility["verdict"];

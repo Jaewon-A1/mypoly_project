@@ -7,7 +7,9 @@ const files = projectFiles();
 for (const { path, content } of files) {
   for (const kind of findPersonalData(content)) problems.push(`${path}: ${kind}`);
   if (!path.startsWith("src/")) continue;
-  if (/\blocalStorage\b/.test(content)) problems.push(`${path}: localStorage 사용 (user-flow 3절)`);
+  // 입력값은 탭 메모리에만 둔다 (D-58). 주석의 언급도 걸리므로 코드에는 이 이름을 쓰지 않는다.
+  const storage = /\b(localStorage|sessionStorage|indexedDB)\b|document\.cookie/.exec(content);
+  if (storage) problems.push(`${path}: 브라우저 저장소 사용 (${storage[0]})`);
   if (/NEXT_PUBLIC_[A-Z0-9_]*(KEY|SECRET|TOKEN)/.test(content)) problems.push(`${path}: 브라우저에 노출되는 비밀 변수`);
   if (/^["']use client["']/m.test(content) && /process\.env\./.test(content)) {
     problems.push(`${path}: 클라이언트 코드에서 환경변수 접근`);

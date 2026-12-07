@@ -1,9 +1,38 @@
-// 개발 환경 확인용 자리 화면. 메인 화면은 TK-110에서 D안으로 만든다.
+// SC-01 메인 (D안).
+import Link from "next/link";
+import { CategoryTile } from "../components/Icon.tsx";
+import { CATEGORIES } from "../domain/model/common.ts";
+import { serverDeps } from "../server/deps.ts";
+import { CATEGORY_SHORT } from "../shared/find.ts";
+import { ConsultPreview } from "./ConsultPreview.tsx";
+
 export default function Home() {
+  const { policies } = serverDeps().repository.load();
+  const asOf = policies.map((p) => p.verifiedAt).sort().at(-1);
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-3 px-5 py-16 text-center">
-      <h1 className="text-2xl font-extrabold">몰라서 놓치는 정책이 없도록.</h1>
-      <p className="text-text-muted">마이폴리는 준비 중이에요.</p>
-    </main>
+    <div className="page">
+      <div className="pt-4 text-center">
+        <h1 className="!text-[1.8125rem] !leading-[1.4] md:!text-[2.5rem]">몰라서 놓치는 정책이 없도록.</h1>
+        <p className="mt-3 text-base text-text-muted">요즘 어떤 고민이 있어요?<br />상황을 알려 주면 함께 찾아볼게요.</p>
+      </div>
+      <ConsultPreview />
+      <Link href="/find" className="btn btn-secondary">선택만으로 빠른 정책 찾기</Link>
+      <section aria-labelledby="categories" className="mt-2 flex flex-col gap-3">
+        <h2 id="categories">분야별로 둘러보기</h2>
+        <ul className="grid list-none grid-cols-4 gap-x-2 gap-y-3 p-0 lg:grid-cols-8">
+          {CATEGORIES.map((c) => (
+            <li key={c} className="flex justify-center">
+              <Link href={`/explore?category=${c}`} className="flex min-h-[80px] flex-col items-center gap-2 text-[0.8125rem] !text-text no-underline">
+                <CategoryTile category={c} large />
+                {CATEGORY_SHORT[c]}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="hint text-center">
+        지금은 가상 정책 {policies.length}건(기준일 {asOf ?? "확인 불가"})만 담겨 있어요. 실제 출처는 아직 연결하지 않았어요.
+      </p>
+    </div>
   );
 }
