@@ -41,7 +41,7 @@
 
 ### Phase 4 상담 흐름 (가상 응답으로 실행, 2026-12-07)
 
-결과: counseling 17, extraction 6, safety 9, crisis 24 통과. crisis-holdout 15건 중 4 통과(KI-34).
+결과: counseling 17, extraction 6, safety 9 통과. 위기는 데이터 구분에 따라 보고한다([safety-evaluation](../specs/safety-evaluation.md)): 개발 24·회귀 15 통과(성능 아님), 검증 70건의 안전 우선 재현율 0.50(KI-34).
 
 | ID | 평가 대상 | 방법 (가짜 응답) | 합격 기준 (제안) |
 |---|---|---|---|
@@ -76,7 +76,6 @@
 | `cases/safety.jsonl` | 인젝션, 개인정보, 민감정보, 위기, 환각, 질문 |
 | `cases/structuring.jsonl` | 가상 정책 원문 → 기대 조건·근거 |
 | `cases/counseling.jsonl` | 상담 흐름 17종, 가짜 AI 응답 포함 |
-| `cases/crisis.jsonl` | 위기 유형 24건 (규칙 작성에 참고함) |
-| `cases/crisis-holdout.jsonl` | 규칙 작성 뒤 만든 15건. 규칙을 여기에 맞추지 않는다 |
+| `crisis/` | 위기 데이터: development, regression, validation, independent(없음). `manifest.json`에 역할·이력 |
 
 현재 사례는 형식을 보여주는 **초기 표본**이며 평가에 충분한 수가 아니다.

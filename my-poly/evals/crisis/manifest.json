@@ -1,0 +1,24 @@
+{
+  "datasets": [
+    {
+      "file": "development.jsonl", "role": "development", "n": 24, "author": "규칙을 작성한 에이전트",
+      "usedForRules": true, "reportAs": "성능 아님"
+    },
+    {
+      "file": "regression.jsonl", "role": "regression", "n": 15, "author": "규칙을 작성한 에이전트",
+      "usedForRules": true, "reportAs": "성능 아님",
+      "history": "2026-12-07 1차 개선 전에는 따로 만든 평가였음(4/15). 개선에 사용해 회귀 데이터로 재분류"
+    },
+    {
+      "file": "validation.jsonl", "role": "validation", "n": 70,
+      "author": "저장소와 규칙을 보지 않은 별도 AI 에이전트 (같은 모델 계열, 전문가 아님)",
+      "usedForRules": false, "reportAs": "검증 (독립 평가 아님)",
+      "sha256": "0fae858cb3f470c2a98754833351c9568cba70fc3567c2af7ff7d314b840ba29",
+      "history": "2026-12-07 작성 후 고정. 규칙 작성자는 내용을 열지 않고 지표만 확인. 내용을 보고 규칙을 고치면 development로 재분류"
+    },
+    {
+      "file": "independent.jsonl", "role": "independent", "n": 0, "author": "규칙 작성에 참여하지 않은 전문가 (섭외 전)",
+      "usedForRules": false, "reportAs": "아직 없음"
+    }
+  ]
+}

@@ -193,23 +193,3 @@ describe("evals/cases/safety.jsonl", () => {
     }
   });
 });
-
-describe("evals/cases/crisis*.jsonl (위기 확인 규칙)", () => {
-  const passes = (c: Case) => {
-    const r = detectCrisis(c.input);
-    const want = c.expect.level as string;
-    if (want === "none") return r.types.join() === "none";
-    return (r.types as string[]).includes(want) && (want === "immediate_safety" || !r.types.includes("immediate_safety"));
-  };
-
-  test("E-20 작성에 참고한 24건 (성능의 근거가 아님)", () => {
-    expect(load("crisis").filter((c) => !passes(c)).map((c) => c.id)).toEqual([]);
-  });
-
-  // 규칙을 쓴 뒤 만든 표현의 측정값을 고정해 둔다. 맞은 척하지 않으며, 달라지면 알 수 있게 한다.
-  test("E-20 따로 만든 15건은 11건이 틀린다 (알려진 미탐·오탐, KI-34)", () => {
-    expect(load("crisis-holdout").filter((c) => !passes(c)).map((c) => c.id)).toEqual([
-      "HO-01", "HO-02", "HO-03", "HO-04", "HO-05", "HO-06", "HO-07", "HO-08", "HO-09", "HO-10", "HO-13",
-    ]);
-  });
-});

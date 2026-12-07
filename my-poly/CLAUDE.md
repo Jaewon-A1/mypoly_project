@@ -38,13 +38,14 @@
 | 작업 목록 | `specs/tasks.md` |
 | 매칭·추천 | `specs/matching-spec.md`, `specs/data-schema.md`, `specs/canonical-model.md`, 추적 `docs/traceability.md` |
 | 정책 조건 구조화·검증·검수 | `specs/policy-processing-spec.md`, `docs/youth-policy-api-analysis.md` |
-| AI 상담, 개인정보 | `specs/ai-counseling-spec.md`, 위기 대응 `specs/crisis-response-spec.md` |
+| AI 상담, 개인정보 | `specs/ai-counseling-spec.md`, 위기 대응 `specs/crisis-response-spec.md`, `safety-architecture.md`, `safety-evaluation.md` |
+| Phase 5, 실제 연동, 출시 | `specs/phase5-plan.md`, `ai-integration-design.md`, `docs/release-checklist.md` |
 | 구현 단계, 기술 스택 | `specs/plan.md` |
 | 구조, DB, API, 보안 | `specs/architecture.md`, `database-design.md`, `api-spec.md`, `security-spec.md` |
 | AI 구현 구조 | `specs/ai-architecture.md` |
 | 화면, 디자인 | `specs/ui-ux-spec.md`, `design-system.md`, `user-flow.md`, `wireframes.md`, 승인 시안 `docs/design/` |
 | 작업 방식, 승인, 검증 | `specs/harness-spec.md` |
-| AI 평가 | `evals/README.md` |
+| AI 평가 | `evals/README.md`. `evals/crisis/validation.jsonl`·`independent.jsonl`은 위기 규칙을 고칠 때 열어 보지 않는다 |
 | 지난 결정, 알려진 문제 | `docs/decisions.md`, `docs/known-issues.md` |
 
 ## 작업 절차와 한계 (Harness)
@@ -97,4 +98,4 @@ npm run verify         # 위 + 린트, 빌드, E2E, 의존성
 
 ## 현재 상태
 
-Implement 단계. Phase 4(가상 AI 상담) 구현 완료, 검토 대기. 실제 AI 연동과 Phase 5는 승인 전이다. 위기 대응은 전문가 검토 전에는 공개하지 않는다. DB·AI·배포는 미확정이다. 실제 정책 API는 승인 없이 호출하지 않는다. 최신 상태는 `docs/progress.md`를 따른다.
+Implement 단계. Phase 4(가상 AI 상담) 완료, Phase 5-0(안전성 보완·연동 준비) 검토 대기. 5-1 이후는 단계별 승인 전이다. 위기 대응은 전문가 검토 전에는 공개하지 않는다. DB·AI·배포는 미확정이다. 실제 정책 API는 승인 없이 호출하지 않는다. 최신 상태는 `docs/progress.md`를 따른다.

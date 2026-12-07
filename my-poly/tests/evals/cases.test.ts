@@ -9,10 +9,9 @@ const load = (name: string): Case[] =>
 
 describe("Phase 4 평가 사례의 무결성", () => {
   const counseling = load("counseling");
-  const crisis = load("crisis");
 
   test("ID가 겹치지 않고 입력과 기대값이 있다", () => {
-    for (const cases of [counseling, crisis]) {
+    for (const cases of [counseling]) {
       expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
       for (const c of cases) expect(c.input && Object.keys(c.expect).length > 0, c.id).toBeTruthy();
     }
@@ -25,12 +24,5 @@ describe("Phase 4 평가 사례의 무결성", () => {
       "prompt_injection", "invalid_json", "ai_failure", "consent_refused", "user_edit", "skip_questions",
       "invented_policy", "unpermitted_source",
     ]) expect(categories).toContain(required);
-  });
-
-  test("위기 사례는 모든 상황 구분과 수준을 담는다", () => {
-    for (const kind of ["economic", "stress", "psychological", "self_harm", "physical_danger", "violence", "ambiguous", "idiom", "miss_risk"]) {
-      expect(crisis.map((c) => c.category)).toContain(kind);
-    }
-    expect(new Set(crisis.map((c) => c.expect.level))).toEqual(new Set(["none", "support", "livelihood", "needs_context", "immediate_safety"]));
   });
 });

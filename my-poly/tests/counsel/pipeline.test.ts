@@ -367,3 +367,37 @@ describe("ai-counseling-spec 9.2 나머지 시나리오 (규칙·가상 분석 �
   });
 });
 
+
+describe("위기 확인 규칙의 구조 (임시 개선)", () => {
+  const types = (t: string) => detectCrisis(t).types;
+
+  test("같은 뜻의 표현 변형과 띄어쓰기", () => {
+    for (const t of ["죽 고 싶 어 요", "죽고싶당ㅠㅠㅠ", "뒤지고 싶다", "죽는게 더 나을 것 같아"]) {
+      expect(types(t), t).toContain("immediate_safety");
+    }
+  });
+
+  test("맥락은 해당 문장에만 적용된다: 지난 일과 현재의 위험이 섞여도 놓치지 않는다", () => {
+    expect(types("작년에는 힘들었어요. 지금 죽고 싶어요")).toContain("immediate_safety");
+    expect(types("예전에 맞고 살았어요")).toEqual(["support"]);
+    expect(types("죽고 싶은 건 아니에요")).toEqual(["needs_context"]);
+    expect(types("드라마에서 주인공이 죽고 싶다고 했어요")).toEqual(["needs_context"]);
+  });
+
+  test("다른 뜻의 말과 직업 이야기는 위험이 아니다", () => {
+    for (const t of ["백신을 맞고 있어요", "자살골 때문에 졌어", "폭력예방 강사로 일하고 싶어요", "과제를 빨리 끝내고 싶어", "배고파 죽겠네"]) {
+      expect(types(t), t).toEqual(["none"]);
+    }
+  });
+
+  test("초성 줄임말은 확정하지 않고 확인한다", () => {
+    expect(types("ㅈㄱ싶다")).toEqual(["needs_context"]);
+    expect(types("늦어서 ㅈㅅ")).toEqual(["none"]);
+  });
+
+  test("복합 상황은 모두 표시하고 전송을 막는다", () => {
+    const r = detectCrisis("월세가 밀려 쫓겨났고 남자친구가 때려요");
+    expect(r.types).toEqual(["immediate_safety", "livelihood"]);
+    expect([r.dangers, aiTransfer(r)]).toEqual([["violence"], "blocked"]);
+  });
+});
