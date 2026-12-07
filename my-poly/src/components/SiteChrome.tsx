@@ -2,16 +2,9 @@
 // 공통 머리글(도움 연락처)과 바닥글(서비스 고지).
 import Link from "next/link";
 import { useRef } from "react";
+import { CONTACTS } from "../shared/contacts.ts";
 import { Icon } from "./Icon.tsx";
-
-// crisis-response-spec 5절의 목록만 쓴다. 109 외에는 부분 확인이며 배포 전에 다시 확인한다 (KI-05, KI-32).
-const CONTACTS = [
-  { tel: "109", name: "자살예방상담", note: "24시간" },
-  { tel: "1577-0199", name: "정신건강 상담", note: "24시간" },
-  { tel: "119", name: "구조·구급", note: "지금 위험하다면" },
-  { tel: "112", name: "범죄 긴급신고", note: "지금 위험하다면" },
-  { tel: "129", name: "긴급 생계·복지 상담", note: "긴급복지 상담 24시간" },
-];
+import { ContactList } from "./Safety.tsx";
 
 export function Header() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -29,16 +22,7 @@ export function Header() {
               <Icon name="close" size={16} />
             </button>
           </div>
-          <ul className="flex list-none flex-col gap-2 p-0">
-            {CONTACTS.map((c) => (
-              <li key={c.tel}>
-                <a className="pill w-full !justify-start" href={`tel:${c.tel}`}>
-                  <Icon name="phone" size={16} />
-                  <strong>{c.tel}</strong> {c.name} · {c.note}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <ContactList contacts={CONTACTS} />
           <p className="hint">2026-12-07에 공식 페이지를 확인했어요. 일부 번호의 안내 원문은 확인 중이에요.</p>
         </div>
       </dialog>

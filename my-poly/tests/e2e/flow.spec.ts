@@ -10,7 +10,7 @@ test.describe("메인", () => {
   test("AC-01-1 AC-01-2 AC-01-3 AC-01-4 AC-01-5 AC-01-6 AC-01-7 슬로건, 두 방식, 분야, 고지", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("몰라서 놓치는 정책이 없도록.");
-    await expect(page.getByLabel("내 상황 (미리 적어 보기)")).toBeVisible();
+    await expect(page.getByLabel("내 상황")).toBeVisible();
     await expect(page.getByRole("link", { name: "선택만으로 빠른 정책 찾기" })).toBeVisible();
     await expect(page.getByRole("region", { name: "분야별로 둘러보기" }).getByRole("link")).toHaveCount(8);
     await expect(page.getByText("정부·지자체의 공식 서비스는 아니에요")).toBeVisible();
@@ -21,24 +21,21 @@ test.describe("메인", () => {
     await expect(page.getByText("정부·지자체의 공식 서비스가 아니며")).toBeVisible();
   });
 
-  test("AI 상담은 준비 중이며 적은 글을 보내지 않는다. AC-10-8 2,000자", async ({ page }) => {
+  test("AC-10-8 예시를 덧붙이고 2,000자 초과를 알린다", async ({ page }) => {
     await page.goto("/");
-    const posts: string[] = [];
-    page.on("request", (r) => r.method() !== "GET" && posts.push(r.url()));
     await page.getByRole("button", { name: "생활비가 부담돼요" }).click();
     await page.getByRole("button", { name: "독립하고 싶어요" }).click();
-    const box = page.getByLabel("내 상황 (미리 적어 보기)");
+    const box = page.getByLabel("내 상황");
     await expect(box).toHaveValue("생활비가 부담돼요 독립하고 싶어요");
     await box.fill("가".repeat(2003));
     await expect(page.getByText("3자 넘었어요")).toBeVisible();
-    await expect(page.getByRole("button", { name: "AI 정책 상담 (준비 중)" })).toBeDisabled();
-    expect(posts).toEqual([]);
+    await expect(page.getByText("가상 분석 체험 · 실제 AI가 아니에요")).toBeVisible();
   });
 
   test("UC-01-1 360×640에서 스크롤 없이 입력창이 보인다", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto("/");
-    const box = await page.getByLabel("내 상황 (미리 적어 보기)").boundingBox();
+    const box = await page.getByLabel("내 상황").boundingBox();
     expect(box!.y + box!.height).toBeLessThanOrEqual(640);
   });
 });

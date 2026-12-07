@@ -11,7 +11,7 @@ async function scan(page: Page, name: string) {
 }
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-for (const path of ["/", "/about", "/privacy", "/explore", "/policies/M32", "/results", "/없는-페이지"]) {
+for (const path of ["/", "/about", "/privacy", "/explore", "/policies/M32", "/results", "/counsel", "/counsel/review", "/없는-페이지"]) {
   test(`axe: ${path}`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
@@ -97,7 +97,7 @@ test("도움 연락처 창: Esc로 닫으면 초점이 돌아온다 (UC-08-1, 08
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "먼저 도움받을 수 있는 곳이에요" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("link")).toHaveCount(5);
+  await expect(dialog.getByRole("link")).toHaveCount(6);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(open).toBeFocused();
@@ -136,3 +136,57 @@ test("320px, 200% 확대(640×400), 글자 2배에서 가로 스크롤이 없다
     await check("결과");
   }
 });
+
+test("axe: 상담 동의 창·맥락 확인·안전 안내·상황 확인·상담 결과", async ({ page }) => {
+  test.setTimeout(90_000);
+  const request = async (text: string) => {
+    await page.goto("/counsel");
+    await page.getByLabel("내 상황").fill(text);
+    await page.getByRole("button", { name: "AI 분석 요청" }).click();
+  };
+  await request("다 사라지고 싶어요");
+  await expect(page.getByRole("heading", { name: "말씀을 조금 더 확인하고 싶어요" })).toBeVisible();
+  await scan(page, "맥락 확인");
+  await request("죽고 싶어요");
+  await expect(page.getByRole("heading", { name: "먼저 도움받을 수 있는 곳이에요" })).toBeVisible();
+  await scan(page, "안전 안내");
+  await request("안양 사는 27살이고 회사 다니는데 일은 안 해요. 월세가 부담돼요. 오늘 잘 곳이 없어요.");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await scan(page, "동의 창");
+  await page.getByRole("button", { name: "동의하고 정리하기" }).click();
+  await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
+  await page.getByText("더 알려 주기").click();
+  await page.getByRole("button", { name: "거주 지역 수정" }).click();
+  await scan(page, "상황 확인");
+  await page.getByRole("button", { name: "이대로 추천 받기" }).click();
+  await expect(page.locator("#group-A")).toBeVisible();
+  await scan(page, "상담 결과");
+});
+
+test("키보드만으로 상담을 마친다", async ({ page }) => {
+  await page.goto("/counsel");
+  await page.getByLabel("내 상황").focus();
+  await page.keyboard.type("안양 사는 취업 준비생이에요.");
+  await page.getByRole("button", { name: "AI 분석 요청" }).focus();
+  await page.keyboard.press("Enter");
+  const agree = page.getByRole("button", { name: "동의하고 정리하기" });
+  for (let i = 0; i < 10 && !(await agree.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
+  await expect(agree).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
+  await page.getByRole("button", { name: "이대로 추천 받기" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#group-A")).toBeVisible();
+});
+
+test("320px에서 상담 화면에 가로 스크롤이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/counsel");
+  await page.getByLabel("내 상황").fill("안양 사는 27살 취업 준비생이에요. 월세가 부담돼요. 회사 다니는데 일은 안 해요.");
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "AI 분석 요청" }).click();
+  await page.getByRole("button", { name: "동의하고 정리하기" }).click();
+  await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
+

@@ -17,7 +17,7 @@ const steps: [string, string, boolean][] = [
 ];
 const NOT_IMPLEMENTED = [
   "저장·AI 전송 직전의 권한 차단 (V-37·38: 저장소·AI 호출 없음, 검사 함수만 테스트)",
-  "AI 평가 (E-01~19, 자격 사례 evals/cases/eligibility.jsonl만 단위 테스트에서 실행)",
+  "실제 LLM 평가 (추출 정확도·맥락 이해·위기 인식·요약 품질). 가상 응답 평가는 단위 테스트에 포함",
   "접근성 수동 검증 (화면 낭독기·실제 기기, V-15), 화면 기준 이미지 비교 (V-22: 사용자 확인 전)",
 ];
 

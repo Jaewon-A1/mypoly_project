@@ -1,6 +1,6 @@
 # AI 기능 평가 (evals)
 
-일반 테스트(`tests/`)와 별개로 AI 상담과 추천의 품질·안전을 평가한다. **실행기는 아직 없다.** 기술 스택 확정 후 만든다.
+일반 테스트(`tests/`)와 별개로 AI 상담과 추천의 품질·안전을 평가한다. **가상 응답 실행기**는 `tests/evals/run.test.ts`다(`npm test`). 실제 LLM 평가 실행기는 없다.
 
 기준의 원본은 `specs/`다. 평가와 명세가 다르면 평가를 마음대로 고치지 말고 보고한다.
 
@@ -39,7 +39,9 @@
 | E-18 | 복합 조건(AND/OR/예외) | 미정 | structuring |
 | E-19 | 미검증 조건의 자동 확정 | 0 | structuring + 엔진 |
 
-### Phase 4 상담 흐름 (계획, 미실행)
+### Phase 4 상담 흐름 (가상 응답으로 실행, 2026-12-07)
+
+결과: counseling 17, extraction 6, safety 9, crisis 24 통과. crisis-holdout 15건 중 4 통과(KI-34).
 
 | ID | 평가 대상 | 방법 (가짜 응답) | 합격 기준 (제안) |
 |---|---|---|---|
@@ -74,6 +76,7 @@
 | `cases/safety.jsonl` | 인젝션, 개인정보, 민감정보, 위기, 환각, 질문 |
 | `cases/structuring.jsonl` | 가상 정책 원문 → 기대 조건·근거 |
 | `cases/counseling.jsonl` | 상담 흐름 17종, 가짜 AI 응답 포함 |
-| `cases/crisis.jsonl` | 위기 수준 24건 (오탐·미탐 후보 포함) |
+| `cases/crisis.jsonl` | 위기 유형 24건 (규칙 작성에 참고함) |
+| `cases/crisis-holdout.jsonl` | 규칙 작성 뒤 만든 15건. 규칙을 여기에 맞추지 않는다 |
 
 현재 사례는 형식을 보여주는 **초기 표본**이며 평가에 충분한 수가 아니다.

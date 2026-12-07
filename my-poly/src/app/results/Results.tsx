@@ -6,6 +6,7 @@ import { ApiErrorBox } from "../../components/ApiErrorBox.tsx";
 import { useFind } from "../../components/FindProvider.tsx";
 import { Icon } from "../../components/Icon.tsx";
 import { PolicyCard } from "../../components/PolicyCard.tsx";
+import { HelpNotices } from "../../components/Safety.tsx";
 import { Fold, Loading, StateBox } from "../../components/ui.tsx";
 import { useApi } from "../../components/useApi.ts";
 import type { ExpansionStep } from "../../domain/expansion.ts";
@@ -14,6 +15,7 @@ import { CATEGORIES } from "../../domain/model/common.ts";
 import { MAX_ROUNDS } from "../../domain/questions.ts";
 import type { Evaluation } from "../../domain/ranking.ts";
 import { CATEGORY_SHORT, displayValue, getField, type ProfileDraft, type RegionOption } from "../../shared/find.ts";
+import { ruleSummary } from "../../shared/summary.ts";
 import { QuestionBox } from "./QuestionBox.tsx";
 import { Section } from "./Section.tsx";
 
@@ -68,14 +70,16 @@ function Select({ label, value, onChange, options }: {
 }
 
 function summaryText(draft: ProfileDraft, regions: RegionOption[]): string {
-  return (["residenceRegion", "age", "employmentStatus"] as const)
-    .map((f) => displayValue(f, getField(draft, f), regions))
-    .join(" · ");
+  const known = (["residenceRegion", "age", "employmentStatus"] as const)
+    .filter((f) => getField(draft, f)?.status === "confirmed")
+    .map((f) => displayValue(f, getField(draft, f), regions));
+  return known.join(" · ") || "아직 확인한 기본 정보가 없어요";
 }
 
 export function Results({ regions }: { regions: RegionOption[] }) {
   const { state, update, reset } = useFind();
-  const { draft, submitted, rounds, questionsClosed, before, expanded } = state;
+  const { draft, submitted, rounds, questionsClosed, before, expanded, source, counsel } = state;
+  const editHref = source === "counsel" ? "/counsel/review" : "/find?step=4";
   const [filters, setFilters] = useState<Filters>(NO_FILTER);
   const body = submitted ? JSON.stringify({ profile: draft, include: ["excluded"] }) : undefined;
   const { data, error, loading, retry } = useApi<Response>(submitted ? "/api/match" : null, body);
@@ -106,7 +110,7 @@ export function Results({ regions }: { regions: RegionOption[] }) {
         <h1>추천 결과</h1>
         {error ? (
           <ApiErrorBox error={error} onRetry={retry}>
-            <Link className="text-link" href="/find?step=4">입력 확인으로 돌아가기</Link>
+            <Link className="text-link" href={editHref}>입력 확인으로 돌아가기</Link>
           </ApiErrorBox>
         ) : (
           <Loading message="조건을 하나씩 비교하고 있어요" />
@@ -201,7 +205,7 @@ export function Results({ regions }: { regions: RegionOption[] }) {
           {data.groups.C.some((e) => e.verdict === "eligible") && " 조건은 맞지만 관심과 거리가 있는 정책은 “함께 살펴볼 정책”에 있어요."}
         </p>
         <div className="flex flex-wrap gap-2">
-          <Link className="pill" href="/find?step=4">정보 더 알려 주기</Link>
+          <Link className="pill" href={editHref}>정보 더 알려 주기</Link>
           <Link className="pill" href="/explore">다른 분야 둘러보기</Link>
         </div>
       </div>
@@ -221,12 +225,12 @@ export function Results({ regions }: { regions: RegionOption[] }) {
     <div className="page page-wide lg:!grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
       <div className="flex flex-col gap-2 lg:col-span-2">
         <div className="flex flex-wrap justify-between gap-2">
-          <Link className="pill" href="/find?step=4"><Icon name="back" size={16} />입력 확인</Link>
+          <Link className="pill" href={editHref}><Icon name="back" size={16} />{source === "counsel" ? "상황 확인" : "입력 확인"}</Link>
           <Link className="pill" href="/" onClick={reset}>처음부터 다시</Link>
         </div>
         <h1 className="text-center">도움이 될 정책 {recommended.length}개를 찾았어요</h1>
         <p className="text-center text-text-muted">
-          {summaryText(draft, regions)} <Link className="text-link" href="/find?step=4">수정</Link>
+          {summaryText(draft, regions)} <Link className="text-link" href={editHref}>수정</Link>
         </p>
         {recommended.length > 0 && (
           <nav className="tabs justify-center" aria-label="추천 분류">
@@ -258,12 +262,20 @@ export function Results({ regions }: { regions: RegionOption[] }) {
       </aside>
 
       <div className="flex min-w-0 flex-col gap-4">
+        {/* 상담에서 확인한 안전·생계 안내는 정책보다 위에 둔다. */}
+        {counsel.crisis && <HelpNotices crisis={counsel.crisis} />}
+        {source === "counsel" && (
+          <section className="card" aria-labelledby="summary-title" style={{ background: "var(--color-accent-warm)" }}>
+            <h2 id="summary-title">정리한 내용 (규칙으로 작성)</h2>
+            <p data-testid="summary">{ruleSummary(data)}</p>
+          </section>
+        )}
         {data.partial && <StateBox title="일부 정보를 불러오지 못했어요"><p>결과가 전체가 아닐 수 있어요.</p></StateBox>}
         {recommended.length === 0 && (
           <>
             <StateBox title="지금 확인된 정책 중에는 딱 맞는 게 없었어요">
               <p>예시 데이터 기준일 {data.dataAsOf ?? "확인 불가"}. 받을 수 있는 정책이 없다는 뜻은 아니에요.</p>
-              <Link className="btn" href="/find?step=4">정보 수정하기</Link>
+              <Link className="btn" href={editHref}>정보 수정하기</Link>
               <Link className="text-link" href="/explore">분야별로 둘러보기</Link>
             </StateBox>
             {questionSlot}

@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: true,
   retries: 0,
+  // 워커가 많으면 이 PC에서 일부 테스트가 제한 시간에 가까워져 간헐 실패한다.
+  workers: 4,
   reporter: [["list"]],
   use: { baseURL: `http://127.0.0.1:${port}` },
   projects: [

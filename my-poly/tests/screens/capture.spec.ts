@@ -37,3 +37,32 @@ test("A가 없는 결과 캡처", async ({ page }, info) => {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `screenshots/${info.project.name}/6-results-no-a.png`, fullPage: true, animations: "disabled" });
 });
+
+test("AI 상담 화면 캡처", async ({ page }, info) => {
+  const shot = async (name: string, fullPage = true) => {
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `screenshots/${info.project.name}/${name}.png`, fullPage, animations: "disabled" });
+  };
+  const request = async (text: string) => {
+    await page.goto("/counsel");
+    await page.getByLabel("내 상황").fill(text);
+    await page.getByRole("button", { name: "AI 분석 요청" }).click();
+  };
+  await request("안양 사는 27살 취업 준비생이에요. 월세가 부담돼요.");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await shot("7-counsel-consent", false);
+  await page.getByRole("button", { name: "동의하고 정리하기" }).click();
+  await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
+  await shot("8-counsel-review");
+  await page.getByRole("button", { name: "만 나이 맞아요" }).click();
+  await page.getByRole("button", { name: "이대로 추천 받기" }).click();
+  await expect(page.locator("#group-A")).toBeVisible();
+  await shot("9-counsel-results");
+  await request("그냥 다 사라지고 싶어요");
+  await expect(page.getByRole("heading", { name: "말씀을 조금 더 확인하고 싶어요" })).toBeVisible();
+  await shot("10-counsel-context");
+  await request("죽고 싶어요");
+  await expect(page.getByRole("heading", { name: "먼저 도움받을 수 있는 곳이에요" })).toBeVisible();
+  await shot("11-counsel-safety");
+});
+

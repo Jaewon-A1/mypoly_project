@@ -97,4 +97,4 @@ npm run verify         # 위 + 린트, 빌드, E2E, 의존성
 
 ## 현재 상태
 
-Implement 단계. Phase 3(화면, 가상 데이터) 구현 완료, 검토 대기. Phase 4(AI 상담)는 설계 초안만 있고 구현은 승인 전이다. DB·AI·배포는 미확정이다. 실제 정책 API는 승인 없이 호출하지 않는다. 최신 상태는 `docs/progress.md`를 따른다.
+Implement 단계. Phase 4(가상 AI 상담) 구현 완료, 검토 대기. 실제 AI 연동과 Phase 5는 승인 전이다. 위기 대응은 전문가 검토 전에는 공개하지 않는다. DB·AI·배포는 미확정이다. 실제 정책 API는 승인 없이 호출하지 않는다. 최신 상태는 `docs/progress.md`를 따른다.

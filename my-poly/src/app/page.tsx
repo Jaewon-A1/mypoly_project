@@ -4,7 +4,7 @@ import { CategoryTile } from "../components/Icon.tsx";
 import { CATEGORIES } from "../domain/model/common.ts";
 import { serverDeps } from "../server/deps.ts";
 import { CATEGORY_SHORT } from "../shared/find.ts";
-import { ConsultPreview } from "./ConsultPreview.tsx";
+import { ConsultStart } from "./ConsultStart.tsx";
 
 export default function Home() {
   const { policies } = serverDeps().repository.load();
@@ -15,7 +15,7 @@ export default function Home() {
         <h1 className="!text-[1.8125rem] !leading-[1.4] md:!text-[2.5rem]">몰라서 놓치는 정책이 없도록.</h1>
         <p className="mt-3 text-base text-text-muted">요즘 어떤 고민이 있어요?<br />상황을 알려 주면 함께 찾아볼게요.</p>
       </div>
-      <ConsultPreview />
+      <ConsultStart />
       <Link href="/find" className="btn btn-secondary">선택만으로 빠른 정책 찾기</Link>
       <section aria-labelledby="categories" className="mt-2 flex flex-col gap-3">
         <h2 id="categories">분야별로 둘러보기</h2>

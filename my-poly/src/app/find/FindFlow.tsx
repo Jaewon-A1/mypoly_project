@@ -69,7 +69,7 @@ export function FindFlow({ regions, initialStep }: { regions: RegionOption[]; in
     }
     update({ draft: next });
     if (step === 4) {
-      update({ draft: next, submitted: true, rounds: 0, questionsClosed: false, before: null, expanded: {} });
+      update({ draft: next, submitted: true, source: "form", rounds: 0, questionsClosed: false, before: null, expanded: {} });
       router.push("/results");
     } else {
       go(returning ? 4 : step + 1);

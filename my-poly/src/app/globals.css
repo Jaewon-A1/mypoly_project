@@ -74,6 +74,7 @@
   .pill { min-height: 44px; min-width: 44px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     border: 1px solid var(--color-border-soft); border-radius: 999px; background: var(--color-surface);
     color: var(--color-text); font-size: 0.875rem; text-decoration: none; }
+  .pill svg { flex: none; }
   .pill-warm { background: var(--color-accent-warm); border-color: var(--color-accent-warm); color: var(--color-on-warm); font-weight: 500; }
   .text-link { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 4px; border: 0;
     background: transparent; color: var(--color-primary-strong); text-decoration: underline; font-size: inherit; }

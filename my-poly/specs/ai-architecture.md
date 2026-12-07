@@ -148,3 +148,4 @@ stateDiagram-v2
 |---|---|
 | 2026-12-07 | 초안 작성 |
 | 2026-12-07 | 11절 상담 안전 구조 초안 (D-61) |
+| 2026-12-07 | 11절 구현: `src/shared/privacy/`, `src/server/ai/`(provider·mockProvider·validate·analyze·summary), `src/shared/counsel*.ts` |

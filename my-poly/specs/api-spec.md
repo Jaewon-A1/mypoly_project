@@ -159,3 +159,4 @@ type Evaluation = {
 | 2026-12-07 | 초안 작성 |
 | 2026-12-07 | Phase 2 구현 반영 (2절) |
 | 2026-12-07 | API-01에 `q`(40자 이하, 제목·소개·혜택 검색) 추가, API-03 `questions`(최대 2, `field·label·text·why·sensitive`) 반환 (D-52). 2절의 "빈 배열" 설명은 이 항목으로 대체 |
+| 2026-12-07 | `POST /api/counsel/analyze` 구현: 요청 `consent·noticeVersion·text·contextCleared`, 응답 `analysis·mock`. 오류 `CONSENT_REQUIRED`, `BLOCKED`, `UNSAFE_INPUT`, `TOO_LONG`, `AI_UNAVAILABLE`, `AI_INVALID_OUTPUT`, `UNAVAILABLE`. API-06·08·09는 미구현(서버 무상태, 질문·재매칭은 API-03) |

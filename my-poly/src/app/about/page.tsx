@@ -16,7 +16,7 @@ export default function About() {
       <section className="card">
         <h2>추천 방식</h2>
         <p>신청 자격은 정해진 규칙으로 비교해요. 확인할 수 없는 조건은 “추가 확인 필요”로 남겨요.</p>
-        <p>관심 분야는 보여주는 순서에만 쓰고 자격에는 영향을 주지 않아요. AI 상담은 아직 준비 중이에요.</p>
+        <p>관심 분야는 보여주는 순서에만 쓰고 자격에는 영향을 주지 않아요. AI 상담은 가상 분석기로 체험하는 단계이며 실제 AI를 연결하지 않았어요.</p>
       </section>
       <section className="card">
         <h2>글꼴</h2>
