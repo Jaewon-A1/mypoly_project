@@ -30,7 +30,7 @@ Phase 5: 별도 승인 (501~506)
 | TK-002 | ESLint·Vitest·Playwright와 `verify` | harness 11 | 001 | `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts`, `scripts/verify.ts` | 없음 | 완료 |
 | TK-003 | 기존 스크립트·테스트를 타입 검사와 Vitest로 | V-01 | 002 | `scripts/`, `tests/youthcenter/` | 없음 | 완료 |
 | TK-005 | 비밀값·개인정보 검사와 환경변수 보안 | NFR-04, 12 | 002 | `scripts/checks/` | 없음 | 완료 (CI는 미승인) |
-| TK-006 | Claude Code Hooks | harness 5.1 | 005 | `.claude/hooks/`, `.claude/settings.json` | 없음 | **설정 완료, 실제 작동 미확인** (KI-17) |
+| TK-006 | Claude Code Hooks | harness 5.1 | 005 | `.claude/hooks/`, `.claude/settings.json` | 없음 | 완료 (2026-12-07 실제 차단 확인) |
 
 | ID | 구현 범위 | 인수 기준 | 검증 | 추가 완료 조건 |
 |---|---|---|---|---|

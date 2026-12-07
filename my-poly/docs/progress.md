@@ -4,7 +4,7 @@
 
 ## 지금 상태 (2026-12-07)
 
-**최신 (Implement Phase 1):** 개발 환경 구성과 TK-004 완료, 검토 대기. `npm run verify` 실행 항목 8개 통과, 단위 테스트 21건·E2E 2건. Hooks는 설정했으나 **실제 작동 미확인** (KI-17). 다음은 Phase 2 승인 ([tasks.md](../specs/tasks.md)). 아래 항목 중 이와 어긋나는 것은 이전 기록이다.
+**최신 (2026-12-07):** Phase 1 마무리(Hooks 실제 작동 확인) 후 Phase 2 착수(D-45). Phase 1 기록: `npm run verify` 실행 항목 8개 통과, 단위 테스트 21건·E2E 2건. Hooks 실제 차단 확인, Telemetry Disabled 확인. 아래 항목 중 이와 어긋나는 것은 이전 기록이다.
 
 - **SDD 단계:** Plan. 시스템 설계와 UI/UX 설계 초안 작성 완료, **사용자 승인 대기**. 다음은 Tasks
 - **기술 스택:** 후보 상태 (decisions의 TD-01~09)
