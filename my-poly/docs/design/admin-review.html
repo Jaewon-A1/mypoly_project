@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyPoly 검수 도구 시안 (가상 데이터)</title>
+<style>
+:root{--bg:#FCF8F3;--surface:#fff;--text:#242333;--muted:#5C5A70;--primary:#7161CF;--strong:#5A4BB5;--secondary:#EAE5FA;--warm:#F8E4D5;--border:#EFE6DC;--input:#8A8494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Pretendard,'Noto Sans KR',system-ui,sans-serif;word-break:keep-all}
+header{background:var(--text);color:#fff;padding:10px 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header strong{font-size:17px}
+.notice{background:var(--warm);color:#7D421F;padding:6px 20px;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:8px 20px;border-bottom:1px solid var(--border);background:var(--surface)}
+nav a{padding:6px 12px;border-radius:8px;color:var(--strong);text-decoration:none}
+nav a[aria-current]{background:var(--secondary);font-weight:700}
+main{padding:20px;max-width:1240px;margin:0 auto}
+section{display:none} section.on{display:block}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;margin:0 0 8px}
+p.sub{margin:0 0 16px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.two{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.num{font-size:28px;font-weight:800}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+.b{display:inline-block;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:600}
+.ok{background:#E6F4EC;color:#1B6E45}.warn{background:#FFF2DB;color:#8A5300}.info{background:#E8F1FC;color:#1F5FA8}.off{background:#EFEEF4;color:#55546A}.err{background:#FDECEA;color:#B3261E}
+button,select,input,textarea{font:inherit;border-radius:10px;border:1px solid var(--input);padding:7px 12px;background:var(--surface);color:var(--text)}
+button.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+button:disabled{opacity:.55}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+mark{background:#FFF2DB;color:inherit;border-bottom:2px solid #8A5300}
+.missed{border-bottom:2px dashed #B3261E}
+.cond{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px}
+.group{border-left:3px solid var(--secondary);padding-left:12px}
+dt{color:var(--muted);font-size:13px} dd{margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px} label>*{display:block;width:100%;margin-top:2px;color:var(--text)}
+a{color:var(--strong)}
+:focus-visible{outline:3px solid var(--strong);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><strong>MyPoly 검수 도구</strong><span>역할 reviewer-01 · 권한 보기 전용</span></header>
+<div class="notice">화면 시안입니다. 모든 정책·기관·출처·숫자는 <b>가상</b>이며, 버튼은 동작하지 않고 아무것도 저장하지 않습니다. 구현 전 검토용.</div>
+<nav aria-label="관리자 메뉴">
+<a href="#dashboard">대시보드</a><a href="#queue">검수 목록</a><a href="#compare">원문·조건 비교</a><a href="#condition">조건 검수</a><a href="#history">결과·변경 이력</a><a href="#sources">출처 권한</a>
+</nav>
+<main>
+
+<section id="dashboard">
+<h1>대시보드</h1><p class="sub">2026-12-08 기준 (가상)</p>
+<div class="grid">
+<div class="card">검수 대기<div class="num">31</div></div>
+<div class="card">검수 중<div class="num">2</div></div>
+<div class="card">재검수 필요<div class="num">4</div></div>
+<div class="card">보류<div class="num">3</div></div>
+<div class="card">이번 주 완료<div class="num">7 / 20</div>평균 18분</div>
+</div>
+<div class="two">
+<div class="card"><h2>먼저 볼 것</h2><div class="scroll"><table>
+<tr><th>이유</th><th>건수</th></tr>
+<tr><td><span class="b err">✕ 원문과 값 충돌</span></td><td>2</td></tr>
+<tr><td><span class="b warn">! 원문 변경</span></td><td>3</td></tr>
+<tr><td><span class="b info">⏱ 7일 안에 마감</span></td><td>5</td></tr>
+</table></div></div>
+<div class="card"><h2>비공개 정책의 막힌 이유</h2><div class="scroll"><table>
+<tr><th>이유</th><th>건수</th></tr>
+<tr><td>게시 보류 상태</td><td>2</td></tr>
+<tr><td>출처의 게시 권한 없음</td><td>6</td></tr>
+</table></div><p class="sub">검수를 끝내도 권한이 없으면 공개되지 않아요.</p></div>
+</div>
+</section>
+
+<section id="queue">
+<h1>정책 검수 목록</h1><p class="sub">우선순위: 모집 중 전국 → 경기 → 광명·안양 → 신청 예정 → 기타</p>
+<div class="card row">
+<select aria-label="검수 상태"><option>검수 상태 전체</option></select>
+<select aria-label="출처"><option>출처 전체</option></select>
+<select aria-label="분야"><option>분야 전체</option></select>
+<select aria-label="모집 상태"><option>마감 제외</option></select>
+<input aria-label="정책 이름 검색" placeholder="정책 이름">
+</div>
+<div class="card scroll"><table>
+<tr><th>순위</th><th>정책</th><th>출처</th><th>모집</th><th>검수 상태</th><th>수준</th><th>공개 여부</th></tr>
+<tr><td>1</td><td><a href="#compare">[가상] 청년 면접 준비 지원</a></td><td>MOCK-A</td><td><span class="b info">모집 중 · D-5</span></td><td><span class="b warn">… 검수 중</span></td><td>L3</td><td><span class="b ok">✓ 공개 중</span></td></tr>
+<tr><td>1</td><td>[가상] 첫 직장 적응 교육</td><td>MOCK-A</td><td><span class="b info">상시</span></td><td><span class="b off">○ 미검수</span></td><td>L1</td><td><span class="b ok">✓ 공개 중</span></td></tr>
+<tr><td>2</td><td>[가상] 경기 청년 월세 보조</td><td>MOCK-B</td><td><span class="b info">모집 중</span></td><td><span class="b warn">! 재검수 필요</span></td><td>L1</td><td><span class="b off">– 비공개: 게시 권한 없음</span></td></tr>
+<tr><td>3</td><td>[가상] 안양 청년 공간 이용</td><td>MOCK-B</td><td><span class="b info">모집 예정</span></td><td><span class="b ok">✓ 완료</span></td><td>L4</td><td><span class="b off">– 비공개: 게시 보류</span></td></tr>
+</table></div>
+</section>
+
+<section id="compare">
+<h1>[가상] 청년 면접 준비 지원</h1>
+<p class="sub">MOCK-A · <span class="b warn">… 검수 중</span> · <span class="b ok">✓ 공개 중</span> · 원문 확인일 2026-12-01</p>
+<div class="two">
+<div class="card"><h2>정책 원문 (읽기 전용)</h2>
+<dl>
+<dt>지원 대상</dt><dd><mark>공고일 기준 만 19세 이상 34세 이하</mark>이며 <mark>경기도에 주민등록을 둔 청년</mark>. <span class="missed">단, 군 복무 기간은 최대 6년까지 연령에 더함.</span></dd>
+<dt>제한 대상</dt><dd><mark>현재 재직 중인 사람은 제외</mark>합니다.</dd>
+<dt>신청 기간</dt><dd>2026-11-20 ~ 2026-12-13, 예산 소진 시 조기 마감</dd>
+</dl>
+<p><mark>노란 표시</mark> 조건에 연결된 근거 · <span class="missed">점선</span> 어느 조건에도 연결되지 않은 문장</p>
+</div>
+<div class="card"><h2>구조화 결과</h2>
+<p><b>모두 충족해야 함 (AND)</b></p>
+<div class="group">
+<div class="cond"><b>연령</b> 만 19~34세 <span class="b warn">L3 · 승인 전</span><br><a href="#condition">검수하기</a></div>
+<div class="cond"><b>거주 지역</b> 경기도 <span class="b ok">✓ L4 승인</span></div>
+</div>
+<p><b>제외 대상</b></p>
+<div class="group"><div class="cond"><b>취업 상태</b> 일하는 중 <span class="b warn">L3 · 승인 전</span></div></div>
+<p class="b err">✕ 연결 안 된 조건 단서 1건: 군 복무 연령 연장</p>
+<div class="row"><button>조건 추가</button></div>
+</div>
+</div>
+<div class="card"><h2>전체 검수 확인</h2>
+<div class="row">
+<span>☑ 공식 공고 URL</span><span>☑ 신청 기간·조기 마감</span><span>☐ 연령(병역 연장)</span><span>☑ 지역 기준</span><span>☑ 소득·자산</span><span>☐ 취업·학력</span><span>☐ 제외·중복 수혜</span><span>☐ AND/OR/예외</span><span>☐ 빠진 조건 없음</span><span>☐ 방법·서류·문의처</span>
+</div>
+<p class="sub">승인 전 조건 2건과 확인 안 한 항목이 있어 완료할 수 없어요.</p>
+<div class="row"><button class="primary" disabled>검수 완료</button><button>보류 (사유 입력)</button><button>게시 중단</button></div>
+</div>
+</section>
+
+<section id="condition">
+<h1>개별 조건 검수: 연령</h1><p class="sub">[가상] 청년 면접 준비 지원 · <a href="#compare">비교 화면으로</a></p>
+<div class="two">
+<div class="card"><h2>원문 근거</h2>
+<p>지원 대상 필드: <mark>"공고일 기준 만 19세 이상 34세 이하"</mark></p>
+<p>같은 필드의 다음 문장: <span class="missed">"단, 군 복무 기간은 최대 6년까지 연령에 더함."</span></p>
+<p>공식 공고: https://example.invalid/notice (가상)</p>
+<h2>자동 검사</h2>
+<p><span class="b ok">✓ 인용문이 원문에 있음</span> <span class="b ok">✓ 숫자가 근거에 있음</span> <span class="b warn">! 예외 표지("단") 미반영</span></p>
+<p class="sub">자동 검사 통과는 승인이 아니에요.</p>
+</div>
+<div class="card"><h2>구조화 값</h2>
+<label>최소 연령<input value="19" inputmode="numeric"></label>
+<label>최대 연령<input value="34" inputmode="numeric"></label>
+<label>기준일<select><option>공고일</option></select></label>
+<label>병역 연장(년)<input value="" placeholder="원문에 있으면 입력"></label>
+<label>사유 (수정·반려 시 필수. 개인정보를 적지 않아요)<textarea rows="2"></textarea></label>
+<div class="row"><button class="primary">원문과 일치, 승인</button><button>수정 저장</button><button>반려</button></div>
+<p class="sub">수정 저장 후에는 승인하기 전까지 판정에 쓰지 않아요.</p>
+</div>
+</div>
+</section>
+
+<section id="history">
+<h1>검수 결과·변경 이력</h1><p class="sub">[가상] 청년 면접 준비 지원</p>
+<div class="card scroll"><table>
+<tr><th>일시</th><th>역할</th><th>대상</th><th>행동</th><th>이전 → 이후</th><th>사유</th></tr>
+<tr><td>12-08 10:12</td><td>reviewer-01</td><td>거주 지역</td><td><span class="b ok">✓ 승인</span></td><td>L3 → L4</td><td>–</td></tr>
+<tr><td>12-08 10:05</td><td>reviewer-01</td><td>신청 마감일</td><td><span class="b info">수정</span></td><td>12-31 → 12-13</td><td>공고와 다름</td></tr>
+<tr><td>12-08 10:01</td><td>reviewer-01</td><td>정책</td><td>검수 시작</td><td>미검수 → 검수 중</td><td>–</td></tr>
+<tr><td>12-01 03:00</td><td>collector</td><td>원문</td><td><span class="b warn">! 원문 변경</span></td><td>해시 a1f3 → 9c0e</td><td>L4 해제</td></tr>
+</table></div>
+<p class="sub">기록은 추가만 할 수 있고 고치거나 지울 수 없어요. 출처 권한 철회에 따른 삭제에서는 원문과 메모가 지워져요.</p>
+</section>
+
+<section id="sources">
+<h1>출처 이용 권한 현황</h1><p class="sub">보기 전용. 변경은 권한 관리 담당이 근거와 확인일을 갖춰 따로 합니다. 아래는 가상 출처입니다.</p>
+<div class="card scroll"><table>
+<tr><th>출처</th><th>수집</th><th>저장</th><th>가공</th><th>AI 전송</th><th>게시</th><th>상업</th><th>근거·확인일</th></tr>
+<tr><td>MOCK-A</td><td><span class="b ok">허용</span></td><td><span class="b ok">허용</span></td><td><span class="b ok">허용</span></td><td><span class="b off">불허</span></td><td><span class="b ok">허용</span></td><td><span class="b off">미확인</span></td><td>가상 근거 · 12-01</td></tr>
+<tr><td>MOCK-B</td><td><span class="b ok">허용</span></td><td><span class="b ok">허용</span></td><td><span class="b ok">허용</span></td><td><span class="b off">미확인</span></td><td><span class="b err">✕ 철회</span></td><td><span class="b off">미확인</span></td><td>가상 근거 · 12-07</td></tr>
+<tr><td>MOCK-C</td><td><span class="b off">미확인</span></td><td><span class="b off">미확인</span></td><td><span class="b off">미확인</span></td><td><span class="b off">미확인</span></td><td><span class="b warn">! 충돌</span></td><td><span class="b warn">! 충돌</span></td><td>없음</td></tr>
+</table></div>
+</section>
+</main>
+<script>
+function show(){
+  const id=document.getElementById(location.hash.slice(1))?location.hash.slice(1):"dashboard";
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
+  document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+id?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  scrollTo(0,0);
+}
+addEventListener("hashchange",show);show();
+</script>
+</body>
+</html>

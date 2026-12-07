@@ -29,7 +29,7 @@ export type Options = { age?: string; sido?: string; sigungu?: string; interests
 /** 메인 → 4단계 입력 → 확인 화면까지 */
 export async function fillToReview(page: Page, o: Options = {}) {
   await page.goto("/");
-  await page.getByRole("link", { name: "선택만으로 빠른 정책 찾기" }).click();
+  await page.getByRole("link", { name: /^(선택만으로 )?빠른 정책 찾기$/ }).click();
   await page.getByLabel("만 나이 (필수)").fill(o.age ?? "25");
   await page.getByLabel("거주 (필수) 시·도").selectOption({ label: o.sido ?? "경기도" });
   if (o.sigungu !== "") await page.getByLabel("거주 (필수) 시·군·구").selectOption({ label: o.sigungu ?? "안양시" });

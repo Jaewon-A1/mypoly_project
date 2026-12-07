@@ -1,18 +1,19 @@
 // 로컬 Supabase에서만 확인할 수 있는 것 (docs/db-verification.md 2절). `npm run test:supabase`로 실행한다.
 import { execSync } from "node:child_process";
+import { createHmac, randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createMockAdapters, createMockRegistry } from "../../data/mock/index.ts";
+import { READER, readerUrl } from "../../scripts/db/local.ts";
 import { createDbRepository } from "../../src/server/repositories/db.ts";
 import { createMockRepository } from "../../src/server/repositories/mock.ts";
 import { createPgStore, createPool } from "../../src/server/repositories/pg.ts";
 
 const ADMIN = process.env.SUPABASE_TEST_DB_URL!;
-// 로컬 시험 전용 읽기 계정. 운영 계정이 아니다.
-const LOGIN = "mypoly_app";
-const PASSWORD = "local-only";
-const DIRECT = `postgresql://${LOGIN}:${PASSWORD}@127.0.0.1:54322/postgres`;
-const POOLER = `postgresql://${LOGIN}.pooler-dev:${PASSWORD}@127.0.0.1:54329/postgres`;
+// 로컬 시험 전용 읽기 계정. 비밀번호는 실행마다 새로 만들고 저장하지 않는다.
+const LOGIN = READER;
+let DIRECT = "";
+let POOLER = "";
 
 const admin = new pg.Client({ connectionString: ADMIN });
 const pools: pg.Pool[] = [];
@@ -26,9 +27,8 @@ const UNAVAILABLE = { status: "unavailable", policies: [] };
 
 beforeAll(async () => {
   await admin.connect();
-  await admin.query(`do $$ begin
-    if not exists (select 1 from pg_roles where rolname = '${LOGIN}') then create role ${LOGIN} login password '${PASSWORD}'; end if;
-  end $$; grant mypoly_reader to ${LOGIN};`);
+  DIRECT = await readerUrl();
+  POOLER = DIRECT.replace(`${LOGIN}:`, `${LOGIN}.pooler-dev:`).replace(":54322/", ":54329/");
 });
 afterAll(async () => {
   await Promise.all(pools.map((p) => p.end()));
@@ -49,11 +49,15 @@ test("S-4: anon·authenticated·service_role은 mypoly에 아무 권한이 없�
   expect(rows.map((r) => [r.usage, r.grants])).toEqual([[false, 0], [false, 0], [false, 0]]);
 });
 
-test("S-5: Data API는 anon·service_role 키로도 mypoly를 내주지 않는다", async () => {
+test("S-5·S-6: Data API는 anon·authenticated·service_role로도 mypoly를 내주지 않는다", async () => {
   const status = JSON.parse(execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) as Record<string, string>;
-  for (const key of [status.ANON_KEY, status.SERVICE_ROLE_KEY]) {
-    expect(typeof key).toBe("string");
-    const headers = { apikey: key!, authorization: `Bearer ${key}` };
+  // Auth를 쓰지 않으므로 로그인 사용자 토큰은 로컬 서명 비밀로 만든다.
+  const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const body = `${part({ alg: "HS256", typ: "JWT" })}.${part({ role: "authenticated", sub: randomUUID(), exp: Math.floor(Date.now() / 1000) + 300 })}`;
+  const userToken = `${body}.${createHmac("sha256", status.JWT_SECRET!).update(body).digest("base64url")}`;
+  for (const [apikey, token] of [[status.ANON_KEY, status.ANON_KEY], [status.ANON_KEY, userToken], [status.SERVICE_ROLE_KEY, status.SERVICE_ROLE_KEY]]) {
+    expect(typeof apikey).toBe("string");
+    const headers = { apikey: apikey!, authorization: `Bearer ${token}` };
     for (const path of ["policies", "published_policies"]) {
       const asked = await fetch(`${status.REST_URL}/${path}`, { headers: { ...headers, "accept-profile": "mypoly" } });
       expect([asked.status, ((await asked.json()) as { code: string }).code]).toEqual([406, "PGRST106"]);
@@ -111,7 +115,7 @@ describe("pg 저장소", () => {
   });
 
   test("접속 실패(틀린 비밀번호, 닫힌 포트)는 사용 불가이며 Mock으로 대신하지 않는다", async () => {
-    expect(await repository(DIRECT.replace(PASSWORD, "wrong")).load()).toEqual(UNAVAILABLE);
+    expect(await repository(DIRECT.replace(new URL(DIRECT).password, "wrong")).load()).toEqual(UNAVAILABLE);
     expect(await repository(DIRECT.replace("54322", "1")).load()).toEqual(UNAVAILABLE);
   });
 

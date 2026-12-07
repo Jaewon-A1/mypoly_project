@@ -31,15 +31,59 @@ SDD(명세 주도 개발) 방식으로 진행합니다. 빠른 정책 찾기와 
 
 ## 개발 환경
 
-Node 26 이상. 외부 서비스나 인증키 없이 실행됩니다.
+| 도구 | 필요한 때 |
+|---|---|
+| Node 26 이상, Git | 항상 |
+| Docker Desktop (WSL 2) | 로컬 DB. 개인·교육·소규모 사업자는 무료이며 그 밖은 [라이선스](https://docs.docker.com/subscription/desktop-license/) 확인 |
+| Playwright Chromium | 브라우저 테스트 |
+
+Supabase CLI와 DB 드라이버는 `npm install`에 포함됩니다. 클라우드 계정, `supabase login`, 인증키는 필요 없습니다.
 
 ```bash
 npm install
 npx playwright install chromium
-npm run dev        # http://localhost:3000 (AI 상담 꺼짐)
-npm run dev:internal   # 가상 AI 상담까지 켠 내부 체험용
-npm run verify     # 전체 검사
+```
+
+### Mock 모드 (기본, Docker 불필요)
+
+```bash
+npm run dev             # http://localhost:3000 (AI 상담 꺼짐)
+npm run dev:internal    # 가상 AI 상담까지 켠 내부 체험용. 공개 환경에서 쓰지 않음
+npm run verify          # 타입·테스트·PGlite·린트·빌드·E2E·의존성
 npm run build && npm run screenshots   # 360·768·1280 화면 캡처 → screenshots/
+```
+
+### 로컬 DB 보안 (처음 한 번)
+
+로컬 Supabase의 비밀번호는 **공개된 기본값**입니다. 가상 데이터만 넣습니다. 스크립트는 localhost 전용 Docker 네트워크를 지정하지만, Docker Desktop(Windows)에서는 포트가 모든 주소에 열리는 것을 확인했습니다. 그래서 **관리자 PowerShell**에서 차단 규칙을 한 번 추가해야 합니다. 내용을 읽고 직접 실행하세요.
+
+```powershell
+New-NetFirewallRule -DisplayName "MyPoly local Supabase block" -Direction Inbound -Action Block -Protocol TCP -LocalPort 54320-54329
+# 되돌리기: Remove-NetFirewallRule -DisplayName "MyPoly local Supabase block"
+```
+
+`db:start`, `dev:db`, DB 테스트는 포트가 127.0.0.1에만 열렸거나 위 규칙이 있을 때만 진행합니다. 규칙이 실제로 외부 접속을 막는지는 같은 네트워크의 **다른 기기**에서 `http://<이 PC의 IP>:54321`이 열리지 않는지로 확인합니다. Windows가 아닌 OS에서 포트가 모든 주소에 열리면 스크립트가 중단합니다.
+
+### DB 모드
+
+Docker Desktop을 먼저 실행합니다. `npx supabase start`를 직접 쓰지 말고 아래 명령을 씁니다.
+
+```bash
+npm run db:start        # 로컬 Supabase 시작 (첫 실행은 이미지 내려받기로 오래 걸림)
+npm run db:check        # 포트 노출 확인
+npm run dev:db          # DB 모드 개발 서버. 읽기 전용 계정을 만들고 접속 정보를 파일에 남기지 않음
+npm run db:stop         # 종료. 데이터는 Docker 볼륨에 남고 컨테이너 로그는 지워짐
+```
+
+직접 서버를 띄울 때의 환경변수는 `POLICY_REPOSITORY=db`와 `DATABASE_URL`(읽기 전용 계정)입니다. 값은 `.env.local`에만 두고 문서나 Git에 적지 않습니다.
+
+### 실제 DB 테스트
+
+> **주의: 아래 두 명령은 `supabase db reset`으로 로컬 DB를 지우고 다시 만듭니다.** 로컬 DB에 남길 데이터가 있으면 실행하지 마세요. `npx supabase stop --no-backup`과 `npx supabase db reset`도 데이터를 지웁니다.
+
+```bash
+npm run test:supabase   # SQL·권한·로그·동시성·백업 복구
+npm run test:e2e:db     # DB 모드 브라우저 테스트 (DB를 중간에 멈췄다 켬)
 ```
 
 ## 문서
@@ -59,3 +103,4 @@ npm run build && npm run screenshots   # 360·768·1280 화면 캡처 → screen
 - [API 설계](specs/api-spec.md) · [AI 구조](specs/ai-architecture.md) · [보안 설계](specs/security-spec.md)
 - [UI/UX 명세](specs/ui-ux-spec.md) · [디자인 시스템](specs/design-system.md) · [사용자 흐름](specs/user-flow.md) · [와이어프레임](specs/wireframes.md)
 - [작업 목록](specs/tasks.md)
+- [정책 검수 시스템 설계](specs/review-system-spec.md) · [DB 검증 현황](docs/db-verification.md)

@@ -33,6 +33,8 @@ export function createPgStore(pool: pg.Pool): PolicyStore {
     try {
       await client.query("begin isolation level repeatable read read only");
       await client.query("set local role mypoly_reader");
+      // 클라이언트가 포기해도 서버의 질의는 계속 기다리므로, 서버에서 먼저 끊는다. 풀러에서도 통하게 트랜잭션 안에서 정한다.
+      await client.query(`set local statement_timeout = ${TIMEOUT_MS - 1000}`);
       const result = await work(async (name) =>
         (await client.query<{ row: unknown }>(`select to_jsonb(t) as row from mypoly.${name} t`)).rows.map((r) => r.row));
       await client.query("commit");

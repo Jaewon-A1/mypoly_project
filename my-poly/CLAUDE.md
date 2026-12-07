@@ -37,7 +37,7 @@
 | 정책 데이터 수집 | `specs/data-sources.md`, `specs/data-schema.md`, `specs/data-source-fallback-spec.md` (권한 미확인은 불허) |
 | 작업 목록 | `specs/tasks.md` |
 | 매칭·추천 | `specs/matching-spec.md`, `specs/data-schema.md`, `specs/canonical-model.md`, 추적 `docs/traceability.md` |
-| 정책 조건 구조화·검증·검수 | `specs/policy-processing-spec.md`, `docs/youth-policy-api-analysis.md` |
+| 정책 조건 구조화·검증·검수 | `specs/policy-processing-spec.md`, 검수 화면 설계 `specs/review-system-spec.md`, `docs/youth-policy-api-analysis.md` |
 | AI 상담, 개인정보 | `specs/ai-counseling-spec.md`, 위기 대응 `specs/crisis-response-spec.md`, `safety-architecture.md`, `safety-evaluation.md` |
 | Phase 5, 실제 연동, 출시 | `specs/phase5-plan.md`, `ai-integration-design.md`, `docs/release-checklist.md` |
 | 구현 단계, 기술 스택 | `specs/plan.md` |
@@ -92,7 +92,10 @@ npm run verify         # 위 + 린트, 빌드, E2E, 의존성
 npm run dev:internal   # 가상 AI 상담을 켠 개발 서버 (기본 dev는 꺼짐)
 node scripts/db/seed.ts  # supabase/seed.sql 다시 만들기
 npm run test:db        # PGlite로 SQL 실제 실행 (Supabase 검증 아님, docs/db-verification.md)
-npm run test:supabase  # 로컬 Supabase 검증 (Docker, `npx supabase start` 필요. 로컬 DB를 초기화함)
+npm run db:start       # 로컬 Supabase 시작 (노출 검사 포함. npx supabase start를 직접 쓰지 않음). 종료 db:stop
+npm run dev:db         # DB 모드 개발 서버
+npm run test:supabase  # 로컬 Supabase 검증 (로컬 DB를 초기화함)
+npm run test:e2e:db    # DB 모드 브라우저 검증 (로컬 DB를 초기화함)
 ```
 
 ## 보안
@@ -102,4 +105,4 @@ npm run test:supabase  # 로컬 Supabase 검증 (Docker, `npx supabase start` �
 
 ## 현재 상태
 
-Implement 단계. Phase 5-1(DB: 로컬 Supabase 검증, `pg` 연결) 검토 대기. AI 상담은 서버에서 기본 꺼짐이며 KI-34와 전문가 검토 전에는 공개하지 않는다. 실제 데이터·외부 DB·실제 AI는 승인 전이다. 최신 상태는 `docs/progress.md`를 따른다.
+Implement 단계. Phase 5-1(DB) 핵심 구현 완료, 잔여 검증·검수 시스템 설계 검토 대기. AI 상담은 서버에서 기본 꺼짐이며 KI-34와 전문가 검토 전에는 공개하지 않는다. 실제 데이터·외부 DB·실제 AI는 승인 전이다. 최신 상태는 `docs/progress.md`를 따른다.

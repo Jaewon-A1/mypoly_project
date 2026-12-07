@@ -1,5 +1,5 @@
 -- MyPoly 초기 스키마 (specs/database-design.md 8절). 표준 데이터 구조(src/domain/model)를 따른다.
--- 상태: PGlite(PostgreSQL 19, WASM)에서 실행 검증. Supabase(로컬·클라우드)에서는 **실행한 적이 없다.**
+-- 상태: PGlite와 로컬 Supabase(PostgreSQL 17)에서 실행 검증. 클라우드에서는 실행한 적이 없다.
 -- 사용자 프로필, 서술 원문, 상담 기록, 민감정보, 추천 결과를 담는 테이블은 없다.
 
 begin;

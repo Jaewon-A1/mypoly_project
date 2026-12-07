@@ -65,7 +65,7 @@ test("키보드만으로 빠른 찾기를 마치고 결과를 본다", async ({ 
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "본문 바로가기" })).toBeFocused();
-  await tabTo("선택만으로 빠른 정책 찾기", "link");
+  await tabTo(/^(선택만으로 )?빠른 정책 찾기$/, "link");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "나이와 사는 곳을 알려 주세요" })).toBeVisible();
   await tabTo("만 나이 (필수)", "textbox");
