@@ -36,7 +36,8 @@ Node 26 이상. 외부 서비스나 인증키 없이 실행됩니다.
 ```bash
 npm install
 npx playwright install chromium
-npm run dev        # http://localhost:3000
+npm run dev        # http://localhost:3000 (AI 상담 꺼짐)
+npm run dev:internal   # 가상 AI 상담까지 켠 내부 체험용
 npm run verify     # 전체 검사
 npm run build && npm run screenshots   # 360·768·1280 화면 캡처 → screenshots/
 ```

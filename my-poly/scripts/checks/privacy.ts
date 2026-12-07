@@ -11,6 +11,9 @@ for (const { path, content } of files) {
   const storage = /\b(localStorage|sessionStorage|indexedDB)\b|document\.cookie/.exec(content);
   if (storage) problems.push(`${path}: 브라우저 저장소 사용 (${storage[0]})`);
   if (/NEXT_PUBLIC_[A-Z0-9_]*(KEY|SECRET|TOKEN)/.test(content)) problems.push(`${path}: 브라우저에 노출되는 비밀 변수`);
+  if (/^["']use client["']/m.test(content) && /service_role|SUPABASE|mypoly_ingest/.test(content)) {
+    problems.push(`${path}: 브라우저 코드의 DB 관리자 키·역할`);
+  }
   if (/^["']use client["']/m.test(content) && /process\.env\./.test(content)) {
     problems.push(`${path}: 클라이언트 코드에서 환경변수 접근`);
   }

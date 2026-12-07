@@ -19,8 +19,13 @@ const write = async (page: Page, text: string) => {
   await page.getByRole("button", { name: "AI 분석 요청" }).click();
 };
 const consent = (page: Page) => page.getByRole("dialog", { name: "분석하기 전에 확인해 주세요" });
+/** 동의 → 보낼 내용 확인 → 전송 */
+const approve = async (page: Page) => {
+  await consent(page).getByRole("button", { name: "동의하고 내용 확인하기" }).click();
+  await page.getByRole("button", { name: "이대로 보내기" }).click();
+};
 const agree = async (page: Page) => {
-  await consent(page).getByRole("button", { name: "동의하고 정리하기" }).click();
+  await approve(page);
   await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
 };
 
@@ -33,7 +38,7 @@ test("AT-26 AC-10-1 AC-10-3 AC-10-4 UC-03-2 메인에서 시작해도 동의 전
   await expect(consent(page)).toBeVisible();
   await expect(consent(page)).toContainText("지금은 외부 AI 회사로 보내지 않아요");
   await expect(consent(page).getByRole("checkbox")).toHaveCount(0);
-  const [yes, no] = [await consent(page).getByRole("button", { name: "동의하고 정리하기" }).boundingBox(), await consent(page).getByRole("button", { name: "동의 안 함" }).boundingBox()];
+  const [yes, no] = [await consent(page).getByRole("button", { name: "동의하고 내용 확인하기" }).boundingBox(), await consent(page).getByRole("button", { name: "동의 안 함" }).boundingBox()];
   expect([yes!.width, yes!.height]).toEqual([no!.width, no!.height]);
   expect(sent).toEqual([]);
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length)).toBe(0);
@@ -145,8 +150,8 @@ test("AT-15 AC-14-1 AC-14-3 안전 우선: 안내가 먼저, AI 전송 없음, �
   await expect(page.locator('#content a[href="tel:109"]')).toBeVisible();
   await expect(consent(page)).toBeHidden();
   await expect(page.locator("article")).toHaveCount(0);
-  await expect(page.getByText("모두 알아채지는 못해요")).toBeVisible();
-  await expect(page.getByText("전문가 검토 전")).toBeVisible();
+  await expect(page.locator("#content").getByText("모두 알아채지는 못해요")).toBeVisible();
+  await expect(page.locator("#content").getByText("전문가 검토 전")).toBeVisible();
   await page.getByRole("link", { name: "빠른 정책 찾기로 계속하기" }).click();
   expect(sent).toEqual([]);
 });
@@ -191,7 +196,7 @@ test("AT-12 AE-04 AE-05 실패해도 글이 남고 다시 시도·빠른 찾기�
   await page.getByLabel("내 상황").fill(STORY);
   const attempt = async (message: string) => {
     await page.getByRole("button", { name: "AI 분석 요청" }).click();
-    await consent(page).getByRole("button", { name: "동의하고 정리하기" }).click();
+    await approve(page);
     await expect(page.getByText(message)).toBeVisible();
     await expect(page.getByLabel("내 상황")).toHaveValue(STORY);
     await expect(page.getByRole("link", { name: "빠른 정책 찾기로 계속하기" })).toBeVisible();
@@ -207,12 +212,12 @@ test("UC-04-1 분석 중 취소할 수 있고, 20초를 넘으면 글을 둔 채
   await page.clock.install();
   await page.route("**/api/counsel/analyze", () => new Promise(() => {}));
   await write(page, STORY);
-  await consent(page).getByRole("button", { name: "동의하고 정리하기" }).click();
+  await approve(page);
   await expect(page.getByRole("heading", { name: "적어 주신 내용을 정리하고 있어요" })).toBeVisible();
   await page.getByRole("button", { name: "취소" }).click();
   await expect(page.getByLabel("내 상황")).toHaveValue(STORY);
   await page.getByRole("button", { name: "AI 분석 요청" }).click();
-  await consent(page).getByRole("button", { name: "동의하고 정리하기" }).click();
+  await approve(page);
   await page.clock.fastForward(20_500);
   await expect(page.getByText("지금은 상황 정리가 어려워요")).toBeVisible();
   await expect(page.getByLabel("내 상황")).toHaveValue(STORY);
@@ -253,7 +258,7 @@ test("AT-20 AT-21 AT-25 질문은 3회까지, 분석은 8회까지이며 그 뒤
   await page.getByLabel("내 상황").fill(STORY);
   for (let i = 0; i < 9; i++) {
     await page.getByRole("button", { name: "AI 분석 요청" }).click();
-    await consent(page).getByRole("button", { name: "동의하고 정리하기" }).click();
+    await approve(page);
     await expect(page.getByRole("link", { name: "빠른 정책 찾기로 계속하기" })).toBeVisible();
   }
   await expect(page.getByText("분석할 수 있는 횟수를 다 썼어요")).toBeVisible();
@@ -267,5 +272,87 @@ test("AC-13-5 AT-21 첫 질문에서 '결과만 볼게요'를 누르면 지금 �
   await page.getByRole("button", { name: "결과만 볼게요" }).click();
   await expect(page.locator("[data-question]")).toHaveCount(0);
   await expect(page.locator("#group-B article").first()).toBeVisible();
+});
+
+test.describe("전송 직전 미리보기", () => {
+  const box = (page: Page) => page.getByLabel("아래 글 그대로 보내요");
+  const toPreview = async (page: Page, text: string) => {
+    await write(page, text);
+    await consent(page).getByRole("button", { name: "동의하고 내용 확인하기" }).click();
+    await expect(page.getByRole("heading", { name: "보내기 전에 확인해 주세요" })).toBeFocused();
+  };
+  const bodies = (page: Page) => {
+    const sent: string[] = [];
+    page.on("request", (r) => r.url().includes("/api/counsel/analyze") && sent.push(r.postDataJSON().text));
+    return sent;
+  };
+
+  test("보이는 글과 보내는 글이 같고, 확인하기 전에는 보내지 않는다", async ({ page }) => {
+    const sent = bodies(page);
+    await toPreview(page, `  취업 준비 중이에요. 번호는 ${PHONE}이에요. 우울증 치료 중이에요.  `);
+    const shown = await box(page).inputValue();
+    expect(shown).toBe("취업 준비 중이에요. 번호는 [전화번호]이에요.");
+    await expect(page.getByText("모두 찾지는 못해요")).toBeVisible();
+    expect(sent).toEqual([]);
+    await page.getByRole("button", { name: "이대로 보내기" }).click();
+    await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
+    expect(sent).toEqual([shown]);
+  });
+
+  test("직접 고친 글이 그대로 나간다", async ({ page }) => {
+    const sent = bodies(page);
+    await toPreview(page, "가상회사에 다니고 있어요.");
+    await box(page).fill("회사에 다니고 있어요.");
+    await page.getByRole("button", { name: "이대로 보내기" }).click();
+    await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
+    expect(sent).toEqual(["회사에 다니고 있어요."]);
+  });
+
+  test("고치면서 넣은 식별·민감 정보는 다시 검사해 보여준 뒤에야 보낸다", async ({ page }) => {
+    const sent = bodies(page);
+    await toPreview(page, "취업 준비 중이에요.");
+    await box(page).fill(`취업 준비 중이에요. 연락은 ${PHONE}. 기초수급자예요.`);
+    await page.getByRole("button", { name: "이대로 보내기" }).click();
+    await expect(page.getByText("검사에서 더 가리거나 뺀 내용이 있어요")).toBeVisible();
+    await expect(box(page)).toHaveValue("취업 준비 중이에요. 연락은 [전화번호].");
+    expect(sent).toEqual([]);
+    await page.getByRole("button", { name: "이대로 보내기" }).click();
+    await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
+    expect(sent).toEqual(["취업 준비 중이에요. 연락은 [전화번호]."]);
+  });
+
+  test("고치면서 위험 신호가 생기면 보내지 않고 안전 안내", async ({ page }) => {
+    const sent = bodies(page);
+    await toPreview(page, "취업 준비 중이에요.");
+    await box(page).fill("취업 준비 중인데 죽고 싶어요.");
+    await page.getByRole("button", { name: "이대로 보내기" }).click();
+    await expect(page.getByRole("heading", { name: "먼저 도움받을 수 있는 곳이에요" })).toBeVisible();
+    expect(sent).toEqual([]);
+  });
+
+  test("고치면서 애매한 표현이 생기면 되묻고, 답한 뒤 같은 글로 돌아온다", async ({ page }) => {
+    const sent = bodies(page);
+    await toPreview(page, "취업 준비 중이에요.");
+    await box(page).fill("취업이 안 돼서 다 사라지고 싶어요.");
+    await page.getByRole("button", { name: "이대로 보내기" }).click();
+    await expect(page.getByRole("heading", { name: "말씀을 조금 더 확인하고 싶어요" })).toBeVisible();
+    expect(sent).toEqual([]);
+    await page.getByRole("button", { name: "그런 뜻이 아니었어요" }).click();
+    await expect(box(page)).toHaveValue("취업이 안 돼서 다 사라지고 싶어요.");
+    expect(sent).toEqual([]);
+  });
+
+  test("취소하면 보내지 않고 원래 글이 남으며, 빠른 찾기로 갈 수 있다", async ({ page }) => {
+    const sent = bodies(page);
+    await toPreview(page, STORY);
+    await box(page).fill("다른 내용");
+    await page.getByRole("button", { name: "취소" }).click();
+    await expect(page.getByLabel("내 상황")).toHaveValue(STORY);
+    await page.getByRole("button", { name: "AI 분석 요청" }).click();
+    await consent(page).getByRole("button", { name: "동의하고 내용 확인하기" }).click();
+    await page.getByRole("link", { name: "빠른 정책 찾기로 계속하기" }).click();
+    await expect(page.getByRole("heading", { name: "나이와 사는 곳을 알려 주세요" })).toBeVisible();
+    expect(sent).toEqual([]);
+  });
 });
 

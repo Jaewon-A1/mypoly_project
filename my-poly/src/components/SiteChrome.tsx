@@ -1,31 +1,18 @@
 "use client";
-// 공통 머리글(도움 연락처)과 바닥글(서비스 고지).
+// 공통 머리글(직접 도움 요청)과 바닥글(서비스 고지).
 import Link from "next/link";
-import { useRef } from "react";
-import { CONTACTS } from "../shared/contacts.ts";
-import { Icon } from "./Icon.tsx";
-import { ContactList } from "./Safety.tsx";
+import { usePathname } from "next/navigation";
+import { HelpButton } from "./Help.tsx";
 
 export function Header() {
-  const dialog = useRef<HTMLDialogElement>(null);
+  // 상담 화면에서는 위험을 직접 알리는 말로 바꾼다.
+  const counseling = usePathname()?.startsWith("/counsel");
   return (
-    <header className="mx-auto flex w-full max-w-[1080px] items-center justify-between px-5 pt-3 md:px-8">
+    <header className="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-2 px-5 pt-3 md:px-8">
       <Link href="/" className="text-link text-xl font-extrabold !text-text !no-underline">
         <span>My<span className="text-primary-strong">Poly</span></span>
       </Link>
-      <button type="button" className="pill" onClick={() => dialog.current?.showModal()}>도움 연락처</button>
-      <dialog ref={dialog} className="sheet" aria-labelledby="help-title">
-        <div className="flex flex-col gap-3">
-          <div className="flex items-start justify-between gap-2">
-            <h2 id="help-title">먼저 도움받을 수 있는 곳이에요</h2>
-            <button type="button" className="pill" onClick={() => dialog.current?.close()} aria-label="닫기">
-              <Icon name="close" size={16} />
-            </button>
-          </div>
-          <ContactList contacts={CONTACTS} />
-          <p className="hint">2026-12-07에 공식 페이지를 확인했어요. 일부 번호의 안내 원문은 확인 중이에요.</p>
-        </div>
-      </dialog>
+      <HelpButton label={counseling ? "지금 위험해요" : "지금 도움이 필요해요"} />
     </header>
   );
 }

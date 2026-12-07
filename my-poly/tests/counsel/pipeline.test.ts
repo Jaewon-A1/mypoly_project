@@ -23,7 +23,7 @@ const provider = (reply: () => unknown): LlmProvider & { calls: unknown[] } => {
   const run = async (request: unknown) => { calls.push(request); return reply(); };
   return { name: "fake", external: false, calls, analyze: run, summarize: run };
 };
-const deps = (p: LlmProvider = mockProvider): CounselDeps => ({ provider: p, regions, timeoutMs: 50, mockEnvironment: true });
+const deps = (p: LlmProvider = mockProvider): CounselDeps => ({ provider: p, regions, timeoutMs: 50, mockEnvironment: true, enabled: true });
 const extract = async (text: string): Promise<Analysis> => {
   const r = await analyze(text, false, deps());
   if (!r.ok) throw new Error(r.reason);

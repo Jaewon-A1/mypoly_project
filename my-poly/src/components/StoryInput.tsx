@@ -3,23 +3,25 @@
 import type { ReactNode } from "react";
 import { MAX_TEXT } from "../shared/counsel.ts";
 import { Icon } from "./Icon.tsx";
+import { useHydrated } from "./useHydrated.ts";
 
 const EXAMPLES = ["생활비가 부담돼요", "독립하고 싶어요", "이직을 준비해요", "창업을 꿈꿔요"];
 
 export function StoryInput({ value, onChange, children }: { value: string; onChange: (v: string) => void; children: ReactNode }) {
   const over = value.length - MAX_TEXT;
+  const ready = useHydrated();
   return (
     <>
       <div className="consult">
         <p className="badge badge-off"><Icon name="info" size={14} />가상 분석 체험 · 실제 AI가 아니에요</p>
         <label htmlFor="story" className="sr-only">내 상황</label>
         <textarea id="story" rows={3} value={value} placeholder="지금 상황을 편하게 적어 주세요" aria-describedby="story-note"
-          autoComplete="off" spellCheck={false} data-gramm="false" onChange={(e) => onChange(e.target.value)} />
+          autoComplete="off" spellCheck={false} readOnly={!ready} data-gramm="false" onChange={(e) => onChange(e.target.value)} />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className={over > 0 ? "field-error" : "hint"}>
             {value.length}/{MAX_TEXT}{over > 0 && ` · ${over}자 넘었어요`}
           </span>
-          {children}
+          <fieldset disabled={!ready} className="border-0 p-0">{children}</fieldset>
         </div>
       </div>
       <p id="story-note" className="hint text-center">

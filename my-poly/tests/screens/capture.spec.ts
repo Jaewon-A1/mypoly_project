@@ -51,7 +51,9 @@ test("AI 상담 화면 캡처", async ({ page }, info) => {
   await request("안양 사는 27살 취업 준비생이에요. 월세가 부담돼요.");
   await expect(page.getByRole("dialog")).toBeVisible();
   await shot("7-counsel-consent", false);
-  await page.getByRole("button", { name: "동의하고 정리하기" }).click();
+  await page.getByRole("button", { name: "동의하고 내용 확인하기" }).click();
+  await shot("7-counsel-preview");
+  await page.getByRole("button", { name: "이대로 보내기" }).click();
   await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
   await shot("8-counsel-review");
   await page.getByRole("button", { name: "만 나이 맞아요" }).click();

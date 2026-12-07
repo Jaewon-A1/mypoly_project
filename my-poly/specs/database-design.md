@@ -4,7 +4,7 @@
 > 최종 수정: 2026-12-07
 > 기준: [data-schema.md](data-schema.md) (항목의 의미는 그 문서가 원본이다)
 
-PostgreSQL(Supabase)을 전제로 한 설계이며, 데이터베이스는 아직 만들지 않았다. 구현 단계 I-2에서 적용한다.
+PostgreSQL(Supabase)을 전제로 한 설계다. Phase 5-1에서 [Migration](../supabase/migrations/20261207000000_init.sql)을 작성했으나 PGlite에서만 실행 검증했고 **Supabase에서는 실행하지 않았다**([검증 현황](../docs/db-verification.md)). 1~7절은 초안이며, 구현 기준은 **8절**이다.
 
 ## 1. 범위
 
@@ -188,8 +188,81 @@ erDiagram
 
 스키마 변경은 마이그레이션 파일로만 한다. 삭제·타입 변경 등 중대한 변경은 승인을 받는다.
 
+## 8. Phase 5-1 구현 기준 (2026-12-07, PGlite 실행 검증)
+
+스키마 `mypoly` (Supabase가 자동 노출하는 `public`을 쓰지 않는다). 데이터 의미의 원본은 [canonical-model.md](canonical-model.md)와 `src/domain/model/`이며 행 대응은 `src/server/repositories/rows.ts`다.
+
+### 8.1 초안에서 바뀐 것
+
+| 초안 | 구현 | 이유 |
+|---|---|---|
+| Mock은 DB에 넣지 않음 | `environment.data_kind`가 `mock`/`real`. 출처·정책의 가상 여부가 다르면 거부 | 가상 Seed 검증 승인(D-78)과 혼합 방지 |
+| `policies`는 병합된 1건, uuid | **출처별 기록 1행**, 표준 ID(text), `unique(source_id, external_id)`. 병합은 조회 시 | 권한을 잃은 출처의 값이 자동으로 빠짐 |
+| `condition_reviews`, `policy_versions` | `policy_reviews`(정책·조건), `policy_change_log`(바뀌기 전 행) | 단순화 |
+| `processing_runs` | 만들지 않음 | AI 구조화 전 |
+| `ai_usage`, `rate_limits` | 만들지 않음 | 5-4·5-6에서 설계 |
+| 검증 수준은 조건에서 계산 | 유지 (`policy_conditions.verification_level`) | |
+
+### 8.2 테이블과 관계
+
+```mermaid
+erDiagram
+  sources ||--o{ source_permissions : has
+  sources ||--o{ source_permission_history : logs
+  sources ||--o{ policies : provides
+  sources ||--o{ policy_source_records : raw
+  sources ||--o{ sync_logs : runs
+  sources ||--o{ organizations : provides
+  policies ||--o{ policy_categories : tagged
+  categories ||--o{ policy_categories : used
+  policies ||--o{ policy_conditions : requires
+  policy_conditions ||--o{ policy_conditions : groups
+  policy_conditions ||--o{ condition_evidence : proven
+  policies ||--o{ policy_regions : covers
+  regions ||--o{ policy_regions : used
+  regions ||--o{ region_successions : succeeds
+  policies ||--o{ policy_reviews : reviewed
+  policies ||--o{ policy_source_records : from
+  policies ||--o{ duplicate_candidates : similar
+```
+
+`environment`(단일 행), `source_region_map`, `policy_change_log` 포함 19개. **사용자 프로필·서술·상담·민감정보 테이블은 없다.**
+
+### 8.3 강제 규칙 (DB)
+
+| 규칙 | 장치 |
+|---|---|
+| 권한 기본 미확인, `allowed`에는 근거·확인일 | 기본값, CHECK |
+| 저장 권한 없는 출처의 원본·기관 차단, **정책은 저장+가공** | 저장 전 트리거 (V-37). 철회 후에는 보류·삭제만 |
+| 보류 정책과, **게시·저장·가공** 중 하나라도 없는 출처는 비공개 | `published_*` 뷰, 저장소(`canServe`) |
+| `complete`는 검수 완료 + 모든 조건 L4 | CHECK + 지연 트리거 |
+| 구조화 조건에는 근거 | 지연 트리거 |
+| 가상·실제 혼합 금지 | 트리거 |
+| 변경·권한 이력 | 정의자 권한 트리거만 기록. 검수 기록은 추가만 |
+| 데이터가 있는 DB의 환경 종류 고정 | 트리거 |
+
+### 8.4 접근 권한
+
+| 역할 | 용도 | 할 수 있는 것 |
+|---|---|---|
+| `mypoly_reader` | 사용자 요청을 처리하는 서버 | `published_*` 뷰, 분야·지역 조회만 |
+| `mypoly_ingest` | 수집·검수 작업 (사용자 요청 경로에서 사용 안 함) | 정책 읽기·쓰기. **출처·권한·환경은 읽기만**, 이력은 쓰기 불가, 검수 기록은 추가만 |
+| `anon`, `authenticated` | Supabase 공개 역할 | **아무것도** |
+| 서비스 역할 키 | RLS를 우회 | 마이그레이션 외 사용하지 않는 것을 목표. 브라우저에 절대 넣지 않음 |
+
+모든 테이블에 RLS. 브라우저에는 DB 클라이언트와 키를 두지 않는다(정적 검사).
+
+### 8.5 남은 것
+
+- 로컬 Supabase·운영 검증 ([db-verification.md](../docs/db-verification.md) 2절), 철회 후 삭제 절차(3절)
+- 접속 구현(`PolicyStore`)과 드라이버 선택 (패키지 승인), 환경변수
+- 검수·수집 쓰기 경로, 조회 성능(지금은 전체를 읽어 서버에서 병합), 되돌리기 Migration
+- `data_origin = manual`의 행 변환 (현재 변환은 mock/official만)
+
 ## 변경 이력
 
 | 날짜 | 내용 |
 |---|---|
 | 2026-12-07 | 초안 작성 |
+| 2026-12-07 | 8절 Phase 5-1 구현 기준 (D-78) |
+| 2026-12-07 | PGlite 실행 검증 반영: 공개 조건, 쓰기 역할 제한, 이력 보존 (D-79~81) |

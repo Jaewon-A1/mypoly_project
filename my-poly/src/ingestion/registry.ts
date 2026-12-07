@@ -20,8 +20,13 @@ export function createRegistry(inputs: SourceInput[]) {
     return !!s && s.enabled && s.permissions[permission]?.status === "allowed";
   };
 
+  /** 공개하려면 게시뿐 아니라 보관(저장)과 가공 권한이 지금도 있어야 한다. DB의 published 뷰와 같은 조건 */
+  const canServe = (sourceId: string): boolean =>
+    can(sourceId, "publish") && can(sourceId, "store") && can(sourceId, "process");
+
   return {
     can,
+    canServe,
     get: (sourceId: string) => sources.get(sourceId),
     list: () => [...sources.values()],
     history: () => [...history],

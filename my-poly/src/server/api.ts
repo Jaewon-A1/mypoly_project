@@ -39,9 +39,9 @@ const invalid = (error: z.ZodError) =>
   ]);
 
 /** 조회 실패와 "결과 없음"을 구분한다 (EX-04-2, T-23). */
-function load(deps: ApiDeps): LoadResult {
+async function load(deps: ApiDeps): Promise<LoadResult> {
   try {
-    return deps.repository.load();
+    return await deps.repository.load();
   } catch {
     return { status: "unavailable", policies: [] };
   }
@@ -66,10 +66,10 @@ const listQuery = z.strictObject({
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });
 
-export function listPolicies(request: Request, deps: ApiDeps): Response {
+export async function listPolicies(request: Request, deps: ApiDeps): Promise<Response> {
   const query = listQuery.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!query.success) return invalid(query.error);
-  const data = load(deps);
+  const data = await load(deps);
   if (data.status === "unavailable") return fail("DATA_UNAVAILABLE");
   const { category, regionCode, status, q, page, pageSize } = query.data;
   const needle = q?.toLowerCase();
@@ -93,8 +93,8 @@ export function listPolicies(request: Request, deps: ApiDeps): Response {
   });
 }
 
-export function getPolicy(id: string, deps: ApiDeps): Response {
-  const data = load(deps);
+export async function getPolicy(id: string, deps: ApiDeps): Promise<Response> {
+  const data = await load(deps);
   if (data.status === "unavailable") return fail("DATA_UNAVAILABLE");
   const p = data.policies.find((x) => x.id === id);
   if (!p) return fail("NOT_FOUND");
@@ -133,7 +133,7 @@ export async function matchPolicies(request: Request, deps: ApiDeps): Promise<Re
   }
   const body = matchBody.safeParse(raw);
   if (!body.success) return invalid(body.error);
-  const data = load(deps);
+  const data = await load(deps);
   if (data.status === "unavailable") return fail("DATA_UNAVAILABLE");
   const { profile, policyIds, include } = body.data;
   const policies = policyIds ? data.policies.filter((p) => policyIds.includes(p.id)) : data.policies;

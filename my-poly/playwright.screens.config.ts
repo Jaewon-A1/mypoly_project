@@ -2,4 +2,9 @@
 import base from "./playwright.config.ts";
 import { defineConfig } from "@playwright/test";
 
-export default defineConfig({ ...base, testDir: "tests/screens", outputDir: "test-results/screens" });
+export default defineConfig({
+  ...base,
+  testDir: "tests/screens",
+  outputDir: "test-results/screens",
+  projects: base.projects!.filter((p) => p.name !== "counseling-off"),
+});

@@ -11,7 +11,7 @@ async function scan(page: Page, name: string) {
 }
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-for (const path of ["/", "/about", "/privacy", "/explore", "/policies/M32", "/results", "/counsel", "/counsel/review", "/없는-페이지"]) {
+for (const path of ["/", "/help", "/about", "/privacy", "/explore", "/policies/M32", "/results", "/counsel", "/counsel/review", "/없는-페이지"]) {
   test(`axe: ${path}`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
@@ -21,7 +21,7 @@ for (const path of ["/", "/about", "/privacy", "/explore", "/policies/M32", "/re
 
 test("axe: 도움 연락처 창", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "도움 연락처" }).click();
+  await page.getByRole("link", { name: "지금 도움이 필요해요" }).click();
   await scan(page, "도움 연락처 창");
 });
 
@@ -92,12 +92,12 @@ test("키보드만으로 빠른 찾기를 마치고 결과를 본다", async ({ 
 
 test("도움 연락처 창: Esc로 닫으면 초점이 돌아온다 (UC-08-1, 08-3)", async ({ page }) => {
   await page.goto("/privacy");
-  const open = page.getByRole("button", { name: "도움 연락처" });
+  const open = page.getByRole("link", { name: "지금 도움이 필요해요" });
   await open.focus();
   await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "먼저 도움받을 수 있는 곳이에요" });
+  const dialog = page.getByRole("dialog", { name: "지금 바로 도움받을 수 있는 곳" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("link")).toHaveCount(6);
+  await expect(dialog.locator('a[href^="tel:"]')).toHaveCount(6);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(open).toBeFocused();
@@ -153,7 +153,9 @@ test("axe: 상담 동의 창·맥락 확인·안전 안내·상황 확인·상�
   await request("안양 사는 27살이고 회사 다니는데 일은 안 해요. 월세가 부담돼요. 오늘 잘 곳이 없어요.");
   await expect(page.getByRole("dialog")).toBeVisible();
   await scan(page, "동의 창");
-  await page.getByRole("button", { name: "동의하고 정리하기" }).click();
+  await page.getByRole("button", { name: "동의하고 내용 확인하기" }).click();
+  await scan(page, "보낼 내용 확인");
+  await page.getByRole("button", { name: "이대로 보내기" }).click();
   await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
   await page.getByText("더 알려 주기").click();
   await page.getByRole("button", { name: "거주 지역 수정" }).click();
@@ -169,9 +171,14 @@ test("키보드만으로 상담을 마친다", async ({ page }) => {
   await page.keyboard.type("안양 사는 취업 준비생이에요.");
   await page.getByRole("button", { name: "AI 분석 요청" }).focus();
   await page.keyboard.press("Enter");
-  const agree = page.getByRole("button", { name: "동의하고 정리하기" });
+  const agree = page.getByRole("button", { name: "동의하고 내용 확인하기" });
   for (let i = 0; i < 10 && !(await agree.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
   await expect(agree).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "보내기 전에 확인해 주세요" })).toBeFocused();
+  const confirm = page.getByRole("button", { name: "이대로 보내기" });
+  for (let i = 0; i < 10 && !(await confirm.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
+  await expect(confirm).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
   await page.getByRole("button", { name: "이대로 추천 받기" }).focus();
@@ -185,7 +192,9 @@ test("320px에서 상담 화면에 가로 스크롤이 없다", async ({ page })
   await page.getByLabel("내 상황").fill("안양 사는 27살 취업 준비생이에요. 월세가 부담돼요. 회사 다니는데 일은 안 해요.");
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await page.getByRole("button", { name: "AI 분석 요청" }).click();
-  await page.getByRole("button", { name: "동의하고 정리하기" }).click();
+  await page.getByRole("button", { name: "동의하고 내용 확인하기" }).click();
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "이대로 보내기" }).click();
   await expect(page.getByRole("heading", { name: "이렇게 이해했어요" })).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });

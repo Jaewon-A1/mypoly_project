@@ -41,7 +41,7 @@
 | AI 상담, 개인정보 | `specs/ai-counseling-spec.md`, 위기 대응 `specs/crisis-response-spec.md`, `safety-architecture.md`, `safety-evaluation.md` |
 | Phase 5, 실제 연동, 출시 | `specs/phase5-plan.md`, `ai-integration-design.md`, `docs/release-checklist.md` |
 | 구현 단계, 기술 스택 | `specs/plan.md` |
-| 구조, DB, API, 보안 | `specs/architecture.md`, `database-design.md`, `api-spec.md`, `security-spec.md` |
+| 구조, DB, API, 보안 | `specs/architecture.md`, `database-design.md`(8절), `api-spec.md`, `security-spec.md`. DB 파일은 `supabase/` |
 | AI 구현 구조 | `specs/ai-architecture.md` |
 | 화면, 디자인 | `specs/ui-ux-spec.md`, `design-system.md`, `user-flow.md`, `wireframes.md`, 승인 시안 `docs/design/` |
 | 작업 방식, 승인, 검증 | `specs/harness-spec.md` |
@@ -89,6 +89,9 @@ Claude Code는 이 폴더(`my-poly/`)에서 실행한다. 상위 폴더에서 �
 ```bash
 npm run verify:quick   # 타입, 단위, 비밀값, 개인정보
 npm run verify         # 위 + 린트, 빌드, E2E, 의존성
+npm run dev:internal   # 가상 AI 상담을 켠 개발 서버 (기본 dev는 꺼짐)
+node scripts/db/seed.ts  # supabase/seed.sql 다시 만들기
+npm run test:db        # PGlite로 SQL 실제 실행 (Supabase 검증 아님, docs/db-verification.md)
 ```
 
 ## 보안
@@ -98,4 +101,4 @@ npm run verify         # 위 + 린트, 빌드, E2E, 의존성
 
 ## 현재 상태
 
-Implement 단계. Phase 4(가상 AI 상담) 완료, Phase 5-0(안전성 보완·연동 준비) 검토 대기. 5-1 이후는 단계별 승인 전이다. 위기 대응은 전문가 검토 전에는 공개하지 않는다. DB·AI·배포는 미확정이다. 실제 정책 API는 승인 없이 호출하지 않는다. 최신 상태는 `docs/progress.md`를 따른다.
+Implement 단계. Phase 5-1(DB: PGlite 검증, Supabase 검증 전) 검토 대기. AI 상담은 서버에서 기본 꺼짐이며 KI-34와 전문가 검토 전에는 공개하지 않는다. 실제 데이터·외부 DB·실제 AI는 승인 전이다. 최신 상태는 `docs/progress.md`를 따른다.

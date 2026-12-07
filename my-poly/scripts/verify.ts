@@ -8,6 +8,7 @@ const steps: [string, string, boolean][] = [
   ["타입 검사", "typecheck", true],
   ["단위 테스트", "test", true],
   ["통합 테스트 (API·Mock 저장소)", "test:int", true],
+  ["SQL 실제 실행 (PGlite: Migration·Seed·제약·RLS·저장소)", "test:db", false],
   ["비밀값 검사", "check:secrets", true],
   ["개인정보 정적 검사", "check:privacy", true],
   ["ESLint", "lint", false],
@@ -16,7 +17,8 @@ const steps: [string, string, boolean][] = [
   ["의존성 취약점", "check:deps", false],
 ];
 const NOT_IMPLEMENTED = [
-  "저장·AI 전송 직전의 권한 차단 (V-37·38: 저장소·AI 호출 없음, 검사 함수만 테스트)",
+  "로컬 Supabase·운영 DB 검증 (PGlite 통과는 이를 대신하지 않음. docs/db-verification.md)",
+  "운영 수집 경로의 저장·AI 전송 직전 권한 차단 (V-37·38: DB 게이트와 검사 함수만 테스트, 수집·AI 호출 경로 없음)",
   "실제 LLM 평가 (추출 정확도·맥락 이해·위기 인식·요약 품질). 가상 응답 평가는 단위 테스트에 포함",
   "접근성 수동 검증 (화면 낭독기·실제 기기, V-15), 화면 기준 이미지 비교 (V-22: 사용자 확인 전)",
 ];

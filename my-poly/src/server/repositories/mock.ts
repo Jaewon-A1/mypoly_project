@@ -9,12 +9,13 @@ export type LoadResult =
   /** 쓸 수 있는 출처가 없음. "맞는 정책 없음"과 구분한다 (AC-17-4). */
   | { status: "unavailable"; policies: [] };
 
-export type PolicyRepository = { load: () => LoadResult };
+/** Mock은 바로, 데이터베이스는 비동기로 답한다. 호출하는 쪽은 await 한다. */
+export type PolicyRepository = { load: () => LoadResult | Promise<LoadResult> };
 
-export function createMockRepository(adapters: SourceAdapter[], registry: Registry): PolicyRepository {
+export function createMockRepository(adapters: SourceAdapter[], registry: Registry): { load: () => LoadResult } {
   return {
     load() {
-      const usable = adapters.filter((a) => registry.get(a.id)?.isMock && registry.can(a.id, "publish"));
+      const usable = adapters.filter((a) => registry.get(a.id)?.isMock && registry.canServe(a.id));
       const { records, failed, skipped } = collect(usable, registry);
       if (usable.length - failed.length - skipped.length <= 0) return { status: "unavailable", policies: [] };
       // 권한이 있는 출처의 기록만으로 병합하므로, 권한을 잃은 출처의 값은 자동으로 빠진다.

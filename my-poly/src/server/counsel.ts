@@ -6,6 +6,8 @@ import { analyze, type AnalyzeDeps, type AnalyzeFailure } from "./ai/analyze.ts"
 import { MAX_BODY_BYTES } from "./api.ts";
 
 export type CounselDeps = AnalyzeDeps & {
+  /** 서버의 기능 설정 (features.ts) */
+  enabled: boolean;
   /** 가상 데이터로만 동작하는 개발 환경인가 */
   mockEnvironment: boolean;
 };
@@ -41,6 +43,8 @@ const bodySchema = z.strictObject({
 });
 
 export async function analyzeCounsel(request: Request, deps: CounselDeps): Promise<Response> {
+  // 꺼져 있으면 본문도 읽지 않는다.
+  if (!deps.enabled) return fail("UNAVAILABLE");
   // 전문가 검토 전의 위기 대응은 실제 사용자 대상 환경에서 열지 않는다. 외부 AI 연동은 승인 전이다.
   if (!deps.mockEnvironment && !SAFETY_REVIEW.expertReviewed) return fail("UNAVAILABLE");
   if (deps.provider.external) return fail("UNAVAILABLE");

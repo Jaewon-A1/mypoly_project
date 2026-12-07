@@ -4,12 +4,12 @@
 
 ## 지금 상태 (2026-12-07)
 
-- **SDD 단계:** Phase 4는 `f5a0a09`(사용자 커밋). **Phase 4 안전성 보완 + Phase 5-0 문서·설계 완료, 검토 대기** (커밋·푸시 안 함)
-- **안전:** 위기 규칙 임시 개선. 검증 70건 안전 우선 재현율 0.32 → 0.50, 안내 없는 위험 15 → 7. **KI-34 열림, 공개 차단**
-- **설계:** [안전 구조](../specs/safety-architecture.md), [평가](../specs/safety-evaluation.md), [AI 연동](../specs/ai-integration-design.md), [Phase 5](../specs/phase5-plan.md), [전문가 자료](expert-review.md), [출시 체크리스트](release-checklist.md)
-- **검증:** `npm run verify` (아래 표)
-- **사용자 행동 대기:** 기관 문의 발송, 전문가 요청, 중위소득 고시 확인 ([inquiries 0절](inquiries.md))
-- **UI:** v1.0 후보 (화면·매칭 알고리즘 변경 없음)
+- **SDD 단계:** Phase 5-0 커밋 `f8dfc0e`(로컬, 푸시 안 함). 직접 도움·Feature Flag·전송 미리보기·Phase 5-1 DB는 **검토 대기, 커밋 안 함**
+- **DB:** PGlite에서 Migration·Seed·제약·역할·저장소·매칭 비교 실행 검증. **로컬 Supabase·접속 드라이버 없음 → 5-1 미완료** ([db-verification.md](db-verification.md))
+- **AI 상담:** 서버에서 기본 꺼짐. 내부 체험은 `npm run dev:internal`
+- **안전:** KI-34 열림, AI 상담 공개 차단
+- **결정 대기:** D-80·D-81 확인, 철회 데이터 삭제 기한(KI-48), Docker·CLI 설치, 드라이버
+- **사용자 행동 대기:** 기관 문의·전문가 요청 발송, 중위소득 고시 확인
 
 ## 완료
 

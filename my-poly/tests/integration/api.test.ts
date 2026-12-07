@@ -33,7 +33,7 @@ describe("API-01 목록", () => {
 
 describe("API-02 상세", () => {
   test("AC-06-1 AC-06-2 AC-06-4 항목이 모두 있고 없는 값은 null", async () => {
-    const body = await getPolicy("M08", deps()).json();
+    const body = await (await getPolicy("M08", deps())).json();
     for (const key of ["title", "summary", "benefitText", "conditions", "apply", "applyMethod", "documents", "operatorName", "sourceUrl", "applyUrl", "verifiedAt", "contact", "verification", "recruit"]) {
       expect(body, key).toHaveProperty(key);
     }
@@ -41,9 +41,9 @@ describe("API-02 상세", () => {
     expect(body.conditions[0]).toHaveProperty("originalText");
     expect([body.verifiedAt, body.verification.reviewStatus]).toEqual(["2026-12-01", "done"]);
   });
-  test("EX-06-2 없는 정책은 404, 노출 권한 없는 정책도 404", () => {
-    expect(getPolicy("nope", deps()).status).toBe(404);
-    expect(getPolicy("R01", deps()).status).toBe(404);
+  test("EX-06-2 없는 정책은 404, 노출 권한 없는 정책도 404", async () => {
+    expect((await getPolicy("nope", deps())).status).toBe(404);
+    expect((await getPolicy("R01", deps())).status).toBe(404);
   });
 });
 
@@ -79,7 +79,7 @@ describe("API-03 매칭", () => {
 
   test("T-23 EX-04-2 조회 실패는 503 재시도 안내이며 빈 결과가 아니다", async () => {
     const broken = deps({ load: () => { throw new Error("db"); } });
-    for (const res of [await post({ profile: U1 }, broken), await list("", broken), getPolicy("M01", broken)]) {
+    for (const res of [await post({ profile: U1 }, broken), await list("", broken), await getPolicy("M01", broken)]) {
       expect(res.status).toBe(503);
       const body = await res.json();
       expect([body.error.code, body.error.retryable]).toEqual(["DATA_UNAVAILABLE", true]);

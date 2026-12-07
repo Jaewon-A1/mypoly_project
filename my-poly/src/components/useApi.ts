@@ -21,7 +21,11 @@ export function useApi<T>(url: string | null, body?: string) {
       ...(body !== undefined && { method: "POST", headers: { "Content-Type": "application/json" }, body }),
     }).then(
       async (res) => {
-        if (!res.ok) return done({ data: null, error: res.status === 404 ? "not_found" : "server" });
+        if (!res.ok) {
+          // 본문을 읽지 않으면 연결이 끝나지 않은 채 남는다.
+          await res.arrayBuffer().catch(() => {});
+          return done({ data: null, error: res.status === 404 ? "not_found" : "server" });
+        }
         try {
           done({ data: (await res.json()) as T, error: null });
         } catch {
