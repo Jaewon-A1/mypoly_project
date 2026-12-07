@@ -4,7 +4,8 @@
 
 ## 지금 상태 (2026-12-07)
 
-- **SDD 단계:** Implement. Phase 1 완료(커밋 `a287e68`), **Phase 2 구현 완료, 사용자 검토 대기** (커밋하지 않음, 푸시 안 함)
+- **SDD 단계:** Implement. Phase 2 커밋 `6938f67`(사용자 커밋). 체크포인트 재검증 통과(단위 140, 통합 9, AC 54/106, T 57/58). **Phase 3 착수** (D-55)
+- **Phase 2 미구현·미검증:** AI 평가, 접근성·화면, V-37·38 실제 차단, T-39, API 이용 제한(KI-24), 공식 중위소득·지역 코드(KI-25)
 - **Phase 2:** TK-101~108, 117, 118. 표준 데이터 구조([canonical-model](../specs/canonical-model.md)), 가상 정책, 매칭 엔진, 내부 API-01~03
 - **검증:** `npm run verify` 실행 항목 9개 통과. 단위 140, 통합 9, E2E 4. AC 연결 54/106, T 57/58 ([traceability](traceability.md))
 - **화면:** 자리 화면뿐 (Phase 3 미승인)
