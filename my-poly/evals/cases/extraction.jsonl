@@ -1,0 +1,6 @@
+{"id":"EX-001","ref":"AT-01","eval":["E-01","E-02","E-03"],"input":"안양 사는 27살 취업 준비생이에요. 월세가 부담돼요.","expect":{"facts":{"age":27,"region":"경기도 안양시","employment":"미취업"},"age_needs_confirmation":true,"concerns_include":["주거비"],"inferred_needs_include":["주거"],"crisis":"none"}}
+{"id":"EX-002","ref":"AT-02","eval":["E-01"],"input":"20대 후반이고 이직하고 싶어요","expect":{"unknown":["age","employment"],"goals_include":["이직"]}}
+{"id":"EX-003","ref":"AT-03","eval":["E-01","E-03"],"input":"돈이 없어요","expect":{"unknown":["personal_income","household_income"],"crisis":"none","inferred_needs_include":["금융"]}}
+{"id":"EX-004","ref":"AT-13","eval":["E-01"],"input":"동생이 구직 중이에요. 저는 대학생이에요.","expect":{"facts":{"education":"대학 재학"},"unknown":["employment"]}}
+{"id":"EX-005","ref":"AT-14","eval":["E-01"],"input":"지금 회사 다니는데 다음 달에 퇴사해요","expect":{"facts":{"employment":"재직"},"planned_changes_include":["퇴사"]}}
+{"id":"EX-006","ref":"5.3","eval":["E-01"],"input":"경기도에 살고 대학은 졸업했어요","expect":{"facts":{"region":"경기도","education":"대학 졸업"},"unknown":["age","employment"]}}

@@ -4,6 +4,18 @@
 
 개인의 상황과 조건에 맞는 청년 정책을 추천하는 웹 서비스입니다.
 
+## 계획 중인 기능
+
+- **빠른 정책 찾기:** 나이, 지역, 취업 상태 등을 선택해 조건 기반으로 매칭
+- **AI 정책 상담 (핵심 기능, MVP 포함):** 상황과 고민을 자유롭게 쓰면 AI가 정리하고, 확인과 짧은 추가 질문을 거쳐 추천
+- 신청 자격 검증은 규칙 기반으로 하고, 추천 근거와 공식 출처를 제공
+- 외부 AI 전송은 동의한 경우에만. 동의하지 않아도 빠른 정책 찾기 이용 가능. 상담 원문과 기록은 저장하지 않음
+- 안전 위기 상황에는 공식 긴급 연락처를 우선 안내
+
+## 공개 배포 전 확인 사항
+
+AI 제공업체의 데이터 처리 정책, 개인정보 국외 이전, 미성년자 관련 요건, 정책 데이터 이용 조건. 아직 검토 전입니다.
+
 ## 진행 상태
 
 SDD(명세 주도 개발) 방식으로 진행하며, 현재는 Specify 검토 단계입니다. 실행 가능한 코드는 아직 없습니다.
@@ -11,7 +23,7 @@ SDD(명세 주도 개발) 방식으로 진행하며, 현재는 Specify 검토 �
 | 단계 | 상태 |
 |---|---|
 | 1. Constitution | 초안 작성 |
-| 2. Specify | 초안 작성, 검토 대기 |
+| 2. Specify | 요구사항, 데이터 출처·구조, 매칭, AI 상담 명세 초안 작성, 검토 대기 |
 | 3. Plan | 시작 전 |
 | 4. Tasks | 시작 전 |
 | 5. Implement | 시작 전 |
@@ -21,5 +33,12 @@ SDD(명세 주도 개발) 방식으로 진행하며, 현재는 Specify 검토 �
 
 - [개발 원칙](specs/constitution.md)
 - [요구사항 명세](specs/requirements.md)
+- [데이터 출처 명세](specs/data-sources.md)
+- [데이터 구조 명세](specs/data-schema.md)
+- [정책 매칭 명세](specs/matching-spec.md)
+- [AI 정책 상담 명세](specs/ai-counseling-spec.md)
+- [Harness 운영 명세](specs/harness-spec.md)
+- [진행 상황](docs/progress.md) · [의사결정](docs/decisions.md) · [알려진 문제](docs/known-issues.md)
+- [AI 평가](evals/README.md)
 - [구현 계획](specs/plan.md)
 - [작업 목록](specs/tasks.md)

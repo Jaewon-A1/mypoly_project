@@ -1,0 +1,170 @@
+- generic [ref=f1e2]:
+  - generic [ref=f1e4]:
+    - generic [ref=f1e15]:
+      - generic [ref=f1e18]:
+        - button "본문 바로가기" [ref=f1e25] [cursor=pointer]
+        - button "공동인증서 내보내기" [ref=f1e33] [cursor=pointer]
+        - generic "지원메뉴 목록 펼치기" [ref=f1e39]:
+          - button "지원 엔터키를 눌러 메뉴를 확인하세요." [ref=f1e41] [cursor=pointer]:
+            - generic [ref=f1e43]: 지원
+        - generic [ref=f1e51]:
+          - button "화면크기 줄이기" [ref=f1e53] [cursor=pointer]:
+            - generic [ref=f1e54]: 작게
+          - generic [ref=f1e55]: 화면크기
+          - button "화면크기 키우기" [ref=f1e59] [cursor=pointer]:
+            - generic [ref=f1e60]: 크게
+      - generic [ref=f1e66]: 이 누리집은 대한민국 공식 전자정부 누리집입니다.
+      - heading [level=1] [ref=f1e79] [cursor=pointer]:
+        - generic "복지로 바로가기" [ref=f1e80]:
+          - img "복지로 로고" [ref=f1e81]
+      - iframe [ref=f1e92]:
+        - navigation [ref=f3e2]:
+          - list [ref=f3e3]:
+            - listitem [ref=f3e4]:
+              - link "복지서비스" [ref=f3e5] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=f3e6]:
+              - link "서비스 신청" [ref=f3e7] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=f3e8]:
+              - link "복지지도" [ref=f3e9] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=f3e10]:
+              - link "복지위기알림" [ref=f3e11] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=f3e12]:
+              - link "복지신고" [ref=f3e13] [cursor=pointer]:
+                - /url: "#"
+    - generic [ref=f1e115]:
+      - generic [ref=f1e131]:
+        - generic [ref=f1e132]:
+          - textbox "검색어를 입력하세요. 입력된 검색어로 통합검색 페이지로 이동합니다." [ref=f1e134]
+          - generic: 검색어를 입력하세요
+        - button "검색하기" [ref=f1e136] [cursor=pointer]
+      - generic [ref=f1e160]:
+        - generic [ref=f1e164]:
+          - generic [ref=f1e165]: 공지사항
+          - generic [ref=f1e174]:
+            - button [ref=f1e176] [cursor=pointer]
+            - generic [ref=f1e179]:
+              - button "이전 공지사항" [ref=f1e183] [cursor=pointer]
+              - button "다음 공지사항" [ref=f1e186] [cursor=pointer]
+              - button "공지사항 더보기" [ref=f1e189] [cursor=pointer]
+        - generic [ref=f1e204] [cursor=pointer]:
+          - generic [ref=f1e205]: 검색순위
+          - button [ref=f1e212]
+          - button "인기검색어 정지" [ref=f1e214]
+          - button "검색순위 펼치기" [ref=f1e216]
+      - generic [ref=f1e226]: 자주 찾는 서비스
+      - generic [ref=f1e254]:
+        - generic [ref=f1e260]:
+          - generic "맞춤형급여안내 (복지멤버십) 선택됨" [ref=f1e265] [cursor=pointer]:
+            - link "맞춤형급여안내 (복지멤버십) 선택됨" [ref=f1e266]:
+              - generic [ref=f1e267]: 맞춤형급여안내 (복지멤버십)
+          - link "복지지갑" [ref=f1e273] [cursor=pointer]
+          - link "복지서비스" [ref=f1e280] [cursor=pointer]
+          - link "서비스신청" [ref=f1e287] [cursor=pointer]
+          - button "맞춤형급여안내(복지멤버십) 바로가기" [ref=f1e294] [cursor=pointer]
+        - tabpanel [ref=f1e308]:
+          - generic [ref=f1e311]:
+            - heading "맞춤형급여안내(복지멤버십) 선택됨" [level=1] [ref=f1e314]
+            - generic [ref=f1e318]:
+              - generic [ref=f1e319]: 맞춤형급여안내(복지멤버십) 서비스에 가입하여 맞춤형 서비스 안내를 경험해 보세요.
+              - generic [ref=f1e326]:
+                - generic [ref=f1e329]:
+                  - generic [ref=f1e333]:
+                    - generic [ref=f1e334]: "1"
+                    - paragraph [ref=f1e342]:
+                      - text: 한 번 가입으로
+                      - generic [ref=f1e343]: 받을 가능성이 있는 복지서비스를 찾아서
+                      - text: 안내해 드립니다.
+                  - img "더하기" [ref=f1e346]
+                  - generic [ref=f1e350]:
+                    - generic [ref=f1e351]: "2"
+                    - paragraph [ref=f1e359]:
+                      - text: 나와 우리 가족이 받는
+                      - generic [ref=f1e360]: 복지서비스를 한눈에확인
+                      - text: 할 수 있어요.
+                  - img "더하기" [ref=f1e363]
+                  - generic [ref=f1e367]:
+                    - generic [ref=f1e368]: "3"
+                    - paragraph [ref=f1e376]:
+                      - text: 회원님의 상황에 따라
+                      - generic [ref=f1e377]: 유용한 복지정보를안내
+                      - text: 받을 수 있어요.
+                - generic [ref=f1e384]:
+                  - generic [ref=f1e386]: 맞춤형급여안내로 받을 가능성이 있는 서비스를 확인해보세요.
+                  - button "로그인 후 받을수 있는 서비스 바로가기" [ref=f1e392] [cursor=pointer]:
+                    - generic [ref=f1e393]: 바로가기
+            - generic [ref=f1e401]:
+              - generic [ref=f1e402]: 맞춤형급여안내 회원님을 위해 준비한 맞춤 정보를 확인해 보세요
+              - generic [ref=f1e412]:
+                - generic [ref=f1e416]:
+                  - generic [ref=f1e417]: 받을 가능성이 있는 서비스
+                  - generic [ref=f1e424] [cursor=pointer]:
+                    - generic [ref=f1e425]: "0"
+                    - generic [ref=f1e429]: 건
+                - generic [ref=f1e439]:
+                  - generic [ref=f1e440]: 복지 맞춤형급여안내 안내 사업
+                  - button "자세히 보기" [ref=f1e446] [cursor=pointer]
+      - iframe [ref=f1e483]:
+        - generic [ref=f4e2]:
+          - generic [ref=f4e3] [cursor=pointer]:
+            - list [ref=f4e4]:
+              - button [ref=f4e5]:
+                - img "희귀·난치질환자 의료비 부담 완화 본인부담률 10% → 7% 인하 연평균 약 22만 원 경감 예상" [ref=f4e6]
+            - button "이전" [ref=f4e7]
+            - button "다음" [ref=f4e8]
+            - list [ref=f4e9]:
+              - button "메인배너 롤링 정지" [ref=f4e10]
+              - generic [ref=f4e12]: 1 / 7
+              - button "1번 째 메인베너 컨텐츠"
+              - button "2번 째 메인베너 컨텐츠"
+              - button "3번 째 메인베너 컨텐츠"
+              - button "4번 째 메인베너 컨텐츠"
+              - button "5번 째 메인베너 컨텐츠"
+              - button "6번 째 메인베너 컨텐츠"
+              - button "7번 째 메인베너 컨텐츠"
+          - generic [ref=f4e20]:
+            - heading "소식 · 자료" [level=2] [ref=f4e21]
+            - button "소식 · 자료 더보기" [ref=f4e22] [cursor=pointer]:
+              - generic [ref=f4e23]: 소식 · 자료
+              - text: 더보기
+            - list [ref=f4e24]:
+              - button "부산시, 청년미래센터 개소…고립·은둔 청년 지원" [ref=f4e25] [cursor=pointer]
+              - button "동해시, 노인일자리 5천671명 모집…보수 인상·가점 확대" [ref=f4e27] [cursor=pointer]
+              - button "경북도, 통합돌봄 시행 7개월여간 8천349명에 서비스 제공" [ref=f4e29] [cursor=pointer]
+              - button "연말정산 자료 일괄제공, 1월 14일까지 근로자 명단 등록해야" [ref=f4e31] [cursor=pointer]
+              - button "전주시, 내년 노인일자리 1만3천800여명 모집…8일부터 신청" [ref=f4e33] [cursor=pointer]
+              - button "보훈부, 겨울철 취약계층 국가유공자 집중관리…현장 방문·점검 강화" [ref=f4e35] [cursor=pointer]
+              - button "충남도, 내년 노인 일자리 6만2천109개 제공…역대 최대" [ref=f4e37] [cursor=pointer]
+          - generic [ref=f4e39]:
+            - generic [ref=f4e40] [cursor=pointer]:
+              - list:
+                - button [ref=f4e41]:
+                  - img "보건복지부x메가스터디 2027년 도약ON 학습지원사업 지원기간 2027년 1월부터 12월. 지원대상 중3~고3 및 보호대상아동 등. 지원내용 해당 학년 온라인 강의 무제한 수강, 10만원 상당의 교재 쿠폰 등 제공. 접수기간 2026년 12월 1일 화요일 10시부터 12월 14일 월요일 18시까지. 접수방법 온라인 접수, 세부 접수방법은 보건복지부 홈페이지 공고 참" [ref=f4e42]
+              - button "이전" [ref=f4e43]
+              - button "다음" [ref=f4e44]
+              - list [ref=f4e45]:
+                - button "서브배너 롤링 정지" [ref=f4e46]:
+                  - link "서브배너 롤링 정지":
+                    - /url: "#"
+                - generic [ref=f4e48]: 1 / 7
+                - button "1번 째 서브베너 컨텐츠"
+                - button "2번 째 서브베너 컨텐츠"
+                - button "3번 째 서브베너 컨텐츠"
+                - button "4번 째 서브베너 컨텐츠"
+                - button "5번 째 서브베너 컨텐츠"
+                - button "6번 째 서브베너 컨텐츠"
+                - button "7번 째 서브베너 컨텐츠"
+            - generic "복지로소개" [ref=f4e56] [cursor=pointer]:
+              - button "복지로소개" [ref=f4e57]
+  - generic [ref=f1e500]:
+    - generic "새로고침" [ref=f1e501] [cursor=pointer]:
+      - button "새로고침" [ref=f1e502]
+    - generic "챗봇" [ref=f1e504] [cursor=pointer]:
+      - button "챗봇" [ref=f1e505]
+    - generic "상단이동" [ref=f1e507] [cursor=pointer]:
+      - button "상단이동" [ref=f1e508]
+    - generic "하단이동" [ref=f1e510] [cursor=pointer]:
+      - button "하단이동" [ref=f1e511]
