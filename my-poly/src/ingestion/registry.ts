@@ -20,9 +20,9 @@ export function createRegistry(inputs: SourceInput[]) {
     return !!s && s.enabled && s.permissions[permission]?.status === "allowed";
   };
 
-  /** 공개하려면 게시뿐 아니라 보관(저장)과 가공 권한이 지금도 있어야 한다. DB의 published 뷰와 같은 조건 */
+  /** 공개하려면 수집·저장·가공·게시 권한이 지금 모두 있어야 한다 (D-80). DB의 published 뷰와 같은 조건 */
   const canServe = (sourceId: string): boolean =>
-    can(sourceId, "publish") && can(sourceId, "store") && can(sourceId, "process");
+    (["collect", "store", "process", "publish"] as const).every((p) => can(sourceId, p));
 
   return {
     can,

@@ -21,8 +21,8 @@ const copy = (set: string) =>
    insert into mypoly.policies select * from p`;
 
 describe("Migration", () => {
-  test("19개 테이블, 전부 RLS, 뷰·함수·인덱스·트리거 생성", async () => {
-    expect(await count(db, "pg_tables where schemaname = 'mypoly'")).toBe(19);
+  test("20개 테이블, 전부 RLS, 뷰·함수·인덱스·트리거 생성", async () => {
+    expect(await count(db, "pg_tables where schemaname = 'mypoly'")).toBe(20);
     expect(await count(db, "pg_tables where schemaname = 'mypoly' and not rowsecurity")).toBe(0);
     expect(await count(db, "pg_views where schemaname = 'mypoly'")).toBe(6);
     expect(await count(db, "pg_indexes where schemaname = 'mypoly' and indexname in ('policies_publish_idx','policy_one_primary_category','policy_conditions_pkey')")).toBe(3);
@@ -134,7 +134,8 @@ async function changed(sql: string, check: () => Promise<void>) {
 }
 
 describe("출처별 이용 권한", () => {
-  test("저장·가공 권한이 없는 출처의 정책은 저장되지 않는다", async () => {
+  test("수집·저장·가공 권한이 없는 출처의 정책은 저장되지 않는다", async () => {
+    await fails(`${permission("collect", "unconfirmed")}; ${copy("benefit_text = 'x'")}`, RAISED);
     const insert = copy("source_id = 'MOCK-UNCONFIRMED'");
     await fails(insert, RAISED);
     await fails(`${permission("store", "unconfirmed")}; ${copy("benefit_text = 'x'")}`, RAISED);
@@ -149,7 +150,7 @@ describe("출처별 이용 권한", () => {
     await fails("insert into mypoly.policy_source_records (source_id, external_id, content_hash) values ('MOCK-UNCONFIRMED', 'raw1', 'h')", RAISED);
   });
 
-  for (const name of ["publish", "store", "process"]) {
+  for (const name of ["collect", "store", "process", "publish"]) {
     for (const status of ["unconfirmed", "conflicting", "forbidden"]) {
       test(`${name}=${status}: 저장분은 남지만 조회에서 즉시 빠진다`, async () => {
         await changed(permission(name, status), async () => {
@@ -161,8 +162,8 @@ describe("출처별 이용 권한", () => {
     }
   }
 
-  test("수집·AI 전송·상업 이용 권한은 저장분의 조회에 영향이 없다 (애플리케이션이 검사)", async () => {
-    for (const name of ["collect", "ai_transfer", "commercial"]) {
+  test("AI 전송·상업 이용 권한은 별도 관리라 조회에 영향이 없다", async () => {
+    for (const name of ["ai_transfer", "commercial"]) {
       await changed(`insert into mypoly.source_permissions (source_id, permission, status) values ('MOCK-A', '${name}', 'forbidden')
         on conflict (source_id, permission) do update set status = 'forbidden'`, async () => {
         expect(await count(db, "mypoly.published_policies")).toBe(51);
@@ -198,6 +199,10 @@ describe("검증 수준·근거·검수·이력", () => {
       values ('M32', 'r9', 9, 'required', 'condition', 'new', 'age', 'specified', '{"min":19}', 'manual', 4)`, RAISED);
     await fails("delete from mypoly.condition_evidence where policy_id = 'M02' and node_id = 'r0'", RAISED);
     await succeeds("delete from mypoly.policy_conditions where policy_id = 'M02' and node_id = 'r0'");
+  });
+
+  test("다른 출처의 원문을 근거로 붙일 수 없다", async () => {
+    await fails("update mypoly.condition_evidence set source_id = 'MOCK-B' where policy_id = 'M02' and node_id = 'r0'", RAISED);
   });
 
   test("조건 트리: AND·OR·제외가 보존되고 부모를 지우면 자식도 지워진다", async () => {

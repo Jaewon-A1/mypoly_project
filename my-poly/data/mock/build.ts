@@ -85,6 +85,11 @@ const BENEFITS: Record<string, string> = {
   M26: "[가상] 이력서 첨삭 1회", M33: "[가상] 취업 준비 비용 50만 원",
 };
 
+/** 원문 근거의 출처는 그 정책 기록의 출처와 같아야 한다. 권한 철회·삭제가 출처 단위라서다. */
+function attribute<T>(nodes: T, sourceId: string): T {
+  return JSON.parse(JSON.stringify(nodes), (key, value) => (key === "sourceId" ? sourceId : value)) as T;
+}
+
 export function policy(id: string, title: string, spec: PolicySpec = {}, sourceId = "MOCK-A"): PolicyInput {
   const { required = [], exclusions = [], completeness = "complete", ...rest } = spec;
   return {
@@ -102,7 +107,7 @@ export function policy(id: string, title: string, spec: PolicySpec = {}, sourceI
     round: 1,
     collectedAt: "2026-12-01",
     verifiedAt: "2026-12-01",
-    eligibility: { completeness, required, exclusions },
+    eligibility: { completeness, required: attribute(required, sourceId), exclusions: attribute(exclusions, sourceId) },
     review:
       completeness === "complete"
         ? { status: "done", reviewedAt: "2026-12-01", reviewerRoleId: "mock-reviewer" }

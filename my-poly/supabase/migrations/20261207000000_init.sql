@@ -271,6 +271,26 @@ create table mypoly.organizations (
 );
 create index organizations_region_idx on mypoly.organizations (region_code, org_type);
 
+-- 철회 데이터 삭제 요청과 결과 (감사 기록). 원문이나 정책 내용을 담지 않는다.
+create table mypoly.deletion_requests (
+  id bigint generated always as identity primary key,
+  source_id text not null,
+  scope text not null check (scope in ('all', 'derived')),
+  -- 'immediate' 즉시 삭제 의무, 'contract' 약관·계약 기한, 'internal' 기한이 없을 때의 내부 목표(최대 30일, 법적 유예가 아니다)
+  due_basis text not null check (due_basis in ('immediate', 'contract', 'internal')),
+  requested_on date not null default current_date,
+  due_on date not null,
+  requested_by_role text not null,
+  approved_by_role text,
+  approved_on date,
+  executed_at timestamptz,
+  deleted jsonb,
+  constraint approval_pair check ((approved_by_role is null) = (approved_on is null)),
+  constraint executed_needs_approval check (executed_at is null or approved_on is not null),
+  constraint immediate_due check (due_basis <> 'immediate' or due_on = requested_on),
+  constraint internal_due check (due_basis <> 'internal' or due_on between requested_on and requested_on + 30)
+);
+
 -- ---- 게이트 ---------------------------------------------------------------
 
 -- 데이터가 들어온 뒤에는 환경 종류를 바꾸거나 지울 수 없다.
@@ -312,7 +332,7 @@ create function mypoly.can(p_source text, p_permission text) returns boolean
   )
 $$;
 
--- 저장 직전: 저장 권한이 없는 출처의 원본·기관 정보는 들어올 수 없다 (V-37).
+-- 저장 직전: 수집·저장 권한이 없는 출처의 원본·기관 정보는 들어올 수 없다 (V-37).
 create function mypoly.require_store() returns trigger language plpgsql as $$
 begin
   -- 정책을 삭제할 때 연결만 끊는 변경은 저장 권한이 철회된 뒤에도 허용한다.
@@ -320,8 +340,8 @@ begin
      and (to_jsonb(new) - 'policy_id') = (to_jsonb(old) - 'policy_id') then
     return new;
   end if;
-  if not mypoly.can(new.source_id, 'store') then
-    raise exception 'store permission is not allowed for source %', new.source_id;
+  if not (mypoly.can(new.source_id, 'collect') and mypoly.can(new.source_id, 'store')) then
+    raise exception 'collect and store permissions are not allowed for source %', new.source_id;
   end if;
   return new;
 end $$;
@@ -330,7 +350,7 @@ create trigger source_records_store_gate before insert or update on mypoly.polic
 create trigger organizations_store_gate before insert or update on mypoly.organizations
   for each row execute function mypoly.require_store();
 
--- 정규화한 정책은 저장과 가공 권한이 모두 필요하다.
+-- 정규화한 정책은 수집·저장·가공 권한이 모두 필요하다.
 -- 권한을 잃은 뒤에도 노출을 멈추는 변경(보류)은 허용한다. 내용은 고칠 수 없다.
 create function mypoly.require_store_and_process() returns trigger language plpgsql as $$
 begin
@@ -338,8 +358,8 @@ begin
      and (to_jsonb(new) - 'publish_state' - 'updated_at') = (to_jsonb(old) - 'publish_state' - 'updated_at') then
     return new;
   end if;
-  if not (mypoly.can(new.source_id, 'store') and mypoly.can(new.source_id, 'process')) then
-    raise exception 'store and process permissions are not allowed for source %', new.source_id;
+  if not (mypoly.can(new.source_id, 'collect') and mypoly.can(new.source_id, 'store') and mypoly.can(new.source_id, 'process')) then
+    raise exception 'collect, store and process permissions are not allowed for source %', new.source_id;
   end if;
   return new;
 end $$;
@@ -415,6 +435,17 @@ create constraint trigger policies_complete after insert or update on mypoly.pol
 create constraint trigger conditions_complete after insert or update on mypoly.policy_conditions
   deferrable initially deferred for each row execute function mypoly.check_complete();
 
+-- 근거는 그 정책 기록과 같은 출처의 원문이어야 한다. 다르면 철회·삭제 때 원문이 남는다.
+create function mypoly.check_evidence_source() returns trigger language plpgsql as $$
+begin
+  if new.source_id is distinct from (select source_id from mypoly.policies where id = new.policy_id) then
+    raise exception 'evidence source of % does not match the policy source', new.policy_id;
+  end if;
+  return new;
+end $$;
+create trigger evidence_source before insert or update on mypoly.condition_evidence
+  for each row execute function mypoly.check_evidence_source();
+
 -- 구조화한 조건(specified, none)에는 원문 근거가 있어야 한다 (AC-16-1).
 create function mypoly.check_evidence() returns trigger language plpgsql as $$
 begin
@@ -443,9 +474,82 @@ end $$;
 create constraint trigger evidence_kept after update or delete on mypoly.condition_evidence
   deferrable initially deferred for each row execute function mypoly.keep_evidence();
 
+-- ---- 철회 데이터 삭제 -------------------------------------------------------
+-- 소유자만 실행한다. 승인된 요청만, 해당 권한이 실제로 철회된 출처만 삭제한다.
+-- 새 파생 저장소(캐시, 검색 색인, Embedding 등)를 추가하면 이 두 함수에 반드시 넣는다.
+
+-- 이 출처에 속했던 정책 ID (이미 지워져 변경 이력에만 남은 것 포함)
+create function mypoly.source_policy_ids(p_source text) returns setof text language sql stable as $$
+  select id from mypoly.policies where source_id = p_source
+  union
+  select policy_id from mypoly.policy_change_log where table_name = 'policies' and old_row ->> 'source_id' = p_source
+$$;
+
+create function mypoly.deletion_residue(p_source text, p_scope text, p_ids text[]) returns jsonb language sql stable as $$
+  select jsonb_build_object(
+    'policies', (select count(*) from mypoly.policies where source_id = p_source or id = any (p_ids)),
+    'categories', (select count(*) from mypoly.policy_categories where policy_id = any (p_ids)),
+    'regions', (select count(*) from mypoly.policy_regions where policy_id = any (p_ids)),
+    'conditions', (select count(*) from mypoly.policy_conditions where policy_id = any (p_ids)),
+    'evidence', (select count(*) from mypoly.condition_evidence where policy_id = any (p_ids) or source_id = p_source),
+    'duplicates', (select count(*) from mypoly.duplicate_candidates where policy_a = any (p_ids) or policy_b = any (p_ids)),
+    'change_log', (select count(*) from mypoly.policy_change_log where policy_id = any (p_ids)),
+    'review_text', (select count(*) from mypoly.policy_reviews
+                    where policy_id = any (p_ids) and (note is not null or source_url is not null or source_hash is not null)),
+    'raw_records', case when p_scope = 'all' then (select count(*) from mypoly.policy_source_records where source_id = p_source) else 0 end,
+    'organizations', case when p_scope = 'all' then (select count(*) from mypoly.organizations where source_id = p_source) else 0 end,
+    'region_map', case when p_scope = 'all' then (select count(*) from mypoly.source_region_map where source_id = p_source) else 0 end
+  )
+$$;
+
+-- 백업을 복구한 뒤에는 실행했던 요청을 다시 실행한다. 여러 번 실행해도 안전하다.
+create function mypoly.execute_deletion(p_request bigint) returns jsonb language plpgsql as $$
+declare
+  req mypoly.deletion_requests%rowtype;
+  ids text[];
+  before jsonb;
+  after jsonb;
+begin
+  select * into req from mypoly.deletion_requests where id = p_request for update;
+  if not found then raise exception 'deletion request % does not exist', p_request; end if;
+  if req.approved_on is null then raise exception 'deletion request % is not approved', p_request; end if;
+  -- 철회되지 않은 출처를 실수로 지우지 않는다.
+  if not exists (
+    select 1 from mypoly.sources s where s.id = req.source_id
+  ) or (
+    select count(*) from mypoly.source_permissions p
+    where p.source_id = req.source_id and p.status = 'allowed'
+      and p.permission = any (case when req.scope = 'all' then array['collect', 'store'] else array['process'] end)
+  ) = (case when req.scope = 'all' then 2 else 1 end) then
+    raise exception 'permissions of source % are not revoked for scope %', req.source_id, req.scope;
+  end if;
+
+  ids := array(select mypoly.source_policy_ids(req.source_id));
+  before := mypoly.deletion_residue(req.source_id, req.scope, ids);
+
+  if req.scope = 'all' then
+    delete from mypoly.policy_source_records where source_id = req.source_id;
+    delete from mypoly.organizations where source_id = req.source_id;
+    delete from mypoly.source_region_map where source_id = req.source_id;
+  end if;
+  delete from mypoly.policies where source_id = req.source_id;
+  -- 삭제하면서 생긴 사본까지 지운다.
+  delete from mypoly.policy_change_log where policy_id = any (ids);
+  -- 감사 기록은 누가·언제·무엇을 했는지만 남긴다.
+  update mypoly.policy_reviews set note = null, source_url = null, source_hash = null where policy_id = any (ids);
+
+  after := mypoly.deletion_residue(req.source_id, req.scope, ids);
+  if exists (select 1 from jsonb_each_text(after) where value <> '0') then
+    raise exception 'deletion incomplete: %', after;
+  end if;
+  update mypoly.deletion_requests set executed_at = now(), deleted = before where id = p_request;
+  return before;
+end $$;
+
 -- ---- 공개 조회용 뷰 (검수 기록·원본·이력은 담지 않는다) ----------------------
 
--- 공개하려면 지금도 저장·가공·게시 권한이 모두 있어야 한다. 하나라도 철회되면 즉시 빠진다.
+-- 공개하려면 지금도 수집·저장·가공·게시 권한이 모두 있어야 한다. 하나라도 철회되면 즉시 빠진다 (D-80).
+-- 외부 AI 전송(ai_transfer)과 상업 이용(commercial)은 별도로 관리한다.
 create view mypoly.published_policies with (security_barrier) as
   select id, source_id, external_id, data_origin, type, title, summary, benefit_text, situation_tags, goal_tags,
          audience, delivery, open_to_other_regions_from, region_signal, apply_period_type, apply_start, apply_end,
@@ -455,7 +559,8 @@ create view mypoly.published_policies with (security_barrier) as
          review_status, reviewed_at, reviewer_role_id, review_reason, publish_state
   from mypoly.policies
   where publish_state = 'published'
-    and mypoly.can(source_id, 'publish') and mypoly.can(source_id, 'store') and mypoly.can(source_id, 'process');
+    and mypoly.can(source_id, 'collect') and mypoly.can(source_id, 'store')
+    and mypoly.can(source_id, 'process') and mypoly.can(source_id, 'publish');
 
 create view mypoly.published_categories with (security_barrier) as
   select c.* from mypoly.policy_categories c join mypoly.published_policies p on p.id = c.policy_id;
@@ -494,7 +599,8 @@ grant usage on all sequences in schema mypoly to mypoly_ingest;
 revoke insert, update, delete on mypoly.policy_change_log, mypoly.source_permission_history from mypoly_ingest;
 revoke update, delete on mypoly.policy_reviews from mypoly_ingest;
 -- 출처·이용 권한·환경은 Migration 소유자만 바꾼다. 수집·검수 작업이 스스로 권한을 허용할 수 없다.
-revoke insert, update, delete on mypoly.environment, mypoly.sources, mypoly.source_permissions from mypoly_ingest;
+revoke insert, update, delete on mypoly.environment, mypoly.sources, mypoly.source_permissions, mypoly.deletion_requests
+  from mypoly_ingest;
 
 -- 모든 테이블에 RLS. 정책이 없는 역할은 아무 행도 보지 못한다.
 do $$

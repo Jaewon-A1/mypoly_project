@@ -320,11 +320,11 @@ insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, 
 insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('M46', 'r1', 0, 'MOCK-A', 'M46-job', '[가상] 창업 준비 중', 'h-M46-job');
 insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('M47', 'r0', 0, 'MOCK-A', 'M47-region', '[가상] 경기도 거주', 'h-M47-region');
 insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('M48', 'r0', 0, 'MOCK-A', 'M48-age', '[가상] 만 19세 이상 29세 이하', 'h-M48-age');
-insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B01', 'r0', 0, 'MOCK-A', 'B01-age', '[가상] 만 19세 이상 34세 이하', 'h-B01-age');
-insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B01', 'r1', 0, 'MOCK-A', 'B01-region', '[가상] 전국 누구나', 'h-B01-region');
-insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B01', 'r2', 0, 'MOCK-A', 'B01-job', '[가상] 일하지 않는 사람', 'h-B01-job');
-insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B07', 'r0', 0, 'MOCK-A', 'B07-age', '[가상] 만 19세 이상 29세 이하', 'h-B07-age');
-insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B07', 'r1', 0, 'MOCK-A', 'B07-region', '[가상] 전국 누구나', 'h-B07-region');
-insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B02', 'r0', 0, 'MOCK-A', 'B02-age', '[가상] 만 19세 이상 34세 이하', 'h-B02-age');
-insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B02', 'r1', 0, 'MOCK-A', 'B02-region', '[가상] 전국 누구나', 'h-B02-region');
+insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B01', 'r0', 0, 'MOCK-B', 'B01-age', '[가상] 만 19세 이상 34세 이하', 'h-B01-age');
+insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B01', 'r1', 0, 'MOCK-B', 'B01-region', '[가상] 전국 누구나', 'h-B01-region');
+insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B01', 'r2', 0, 'MOCK-B', 'B01-job', '[가상] 일하지 않는 사람', 'h-B01-job');
+insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B07', 'r0', 0, 'MOCK-B', 'B07-age', '[가상] 만 19세 이상 29세 이하', 'h-B07-age');
+insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B07', 'r1', 0, 'MOCK-B', 'B07-region', '[가상] 전국 누구나', 'h-B07-region');
+insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B02', 'r0', 0, 'MOCK-B', 'B02-age', '[가상] 만 19세 이상 34세 이하', 'h-B02-age');
+insert into mypoly.condition_evidence (policy_id, node_id, position, source_id, source_field, quote, source_hash) values ('B02', 'r1', 0, 'MOCK-B', 'B02-region', '[가상] 전국 누구나', 'h-B02-region');
 commit;

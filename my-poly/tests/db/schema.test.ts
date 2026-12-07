@@ -19,7 +19,7 @@ const tables = new Map(
 describe("Migration 정적 검사", () => {
   test("요청한 개념의 테이블이 있고 사용자 개인정보·상담 테이블은 없다", () => {
     expect([...tables.keys()].sort()).toEqual([
-      "categories", "condition_evidence", "duplicate_candidates", "environment", "organizations", "policies",
+      "categories", "condition_evidence", "deletion_requests", "duplicate_candidates", "environment", "organizations", "policies",
       "policy_categories", "policy_change_log", "policy_conditions", "policy_regions", "policy_reviews",
       "policy_source_records", "region_successions", "regions", "source_permission_history", "source_permissions",
       "source_region_map", "sources", "sync_logs",

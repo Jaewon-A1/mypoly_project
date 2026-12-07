@@ -1,5 +1,5 @@
 // 데이터베이스 저장소. Mock 저장소와 같은 인터페이스이며 같은 권한 규칙과 병합을 적용한다.
-// 실제 DB 접속 구현(PolicyStore)은 아직 없다. 조회에 실패해도 다른 데이터(가상 포함)로 대신하지 않는다.
+// 접속 구현은 pg.ts. 조회에 실패해도 다른 데이터(가상 포함)로 대신하지 않는다.
 import { dedupe, type SourceRecord } from "../../ingestion/dedupe.ts";
 import { createRegistry } from "../../ingestion/registry.ts";
 import type { LoadResult } from "./mock.ts";

@@ -30,7 +30,7 @@ export function buildSeed(): string {
   const registry = createMockRegistry();
   const sources = registry.list().map(sourceRows);
   // 저장 직전의 권한 검사: DB의 게이트와 같은 조건
-  const storable = collect(createMockAdapters(), registry).records.filter((r) => registry.can(r.sourceId, "store") && registry.can(r.sourceId, "process"));
+  const storable = collect(createMockAdapters(), registry).records.filter((r) => (["collect", "store", "process"] as const).every((p) => registry.can(r.sourceId, p)));
   const policies = storable.map((r) => toRows(r.policy));
   const known = new Set(MOCK_REGIONS.map((r) => r.code));
   const policyRegions = storable.flatMap(({ policy }) => {

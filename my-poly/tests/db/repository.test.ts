@@ -14,7 +14,7 @@ import { ctx, f, u1, profile, type ProfileInput } from "../helpers.ts";
 
 const records = () => {
   const registry = createMockRegistry();
-  return collect(createMockAdapters(), registry).records.filter((r) => registry.can(r.sourceId, "store"));
+  return collect(createMockAdapters(), registry).records.filter((r) => registry.can(r.sourceId, "store") && registry.can(r.sourceId, "process"));
 };
 
 /** Seed와 같은 내용을 담은 가짜 저장소. JSON을 거쳐 객체 공유를 끊는다. */
@@ -56,6 +56,12 @@ describe("행 변환", () => {
       ["r0", "condition", null], ["r1", "any_of", null], ["r1.0", "condition", "r1"], ["r1.1", "condition", "r1"], ["x0", "condition", null],
     ]);
     expect(toRows(records().find((r) => r.policy.id === "M32")!.policy).conditions.map((c) => c.verification_level)).toEqual([3, 3]);
+  });
+
+  test("원문 근거의 출처는 정책 기록의 출처와 같다", () => {
+    for (const r of records()) {
+      expect(toRows(r.policy).evidence.filter((e) => e.source_id !== r.sourceId), r.policy.id).toEqual([]);
+    }
   });
 
   test("병합된 정책은 저장하지 않는다", () => {

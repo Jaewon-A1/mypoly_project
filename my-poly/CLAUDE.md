@@ -92,6 +92,7 @@ npm run verify         # 위 + 린트, 빌드, E2E, 의존성
 npm run dev:internal   # 가상 AI 상담을 켠 개발 서버 (기본 dev는 꺼짐)
 node scripts/db/seed.ts  # supabase/seed.sql 다시 만들기
 npm run test:db        # PGlite로 SQL 실제 실행 (Supabase 검증 아님, docs/db-verification.md)
+npm run test:supabase  # 로컬 Supabase 검증 (Docker, `npx supabase start` 필요. 로컬 DB를 초기화함)
 ```
 
 ## 보안
@@ -101,4 +102,4 @@ npm run test:db        # PGlite로 SQL 실제 실행 (Supabase 검증 아님, do
 
 ## 현재 상태
 
-Implement 단계. Phase 5-1(DB: PGlite 검증, Supabase 검증 전) 검토 대기. AI 상담은 서버에서 기본 꺼짐이며 KI-34와 전문가 검토 전에는 공개하지 않는다. 실제 데이터·외부 DB·실제 AI는 승인 전이다. 최신 상태는 `docs/progress.md`를 따른다.
+Implement 단계. Phase 5-1(DB: 로컬 Supabase 검증, `pg` 연결) 검토 대기. AI 상담은 서버에서 기본 꺼짐이며 KI-34와 전문가 검토 전에는 공개하지 않는다. 실제 데이터·외부 DB·실제 AI는 승인 전이다. 최신 상태는 `docs/progress.md`를 따른다.

@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const counseling = counselingEnabled();
-  const { policies } = await serverDeps().repository.load();
+  const { status, policies } = await serverDeps().repository.load();
   const asOf = policies.map((p) => p.verifiedAt).sort().at(-1);
   return (
     <div className="page">
@@ -41,7 +41,9 @@ export default async function Home() {
         </ul>
       </section>
       <p className="hint text-center">
-        지금은 가상 정책 {policies.length}건(기준일 {asOf ?? "확인 불가"})만 담겨 있어요. 실제 출처는 아직 연결하지 않았어요.
+        {status === "unavailable"
+          ? "지금은 정책 정보를 불러올 수 없어요. 잠시 뒤 다시 확인해 주세요."
+          : `지금은 가상 정책 ${policies.length}건(기준일 ${asOf ?? "확인 불가"})만 담겨 있어요. 실제 출처는 아직 연결하지 않았어요.`}
       </p>
     </div>
   );
