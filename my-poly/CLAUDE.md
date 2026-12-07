@@ -37,6 +37,9 @@
 | 정책 데이터 수집 | `specs/data-sources.md`, `specs/data-schema.md` |
 | 매칭·추천 | `specs/matching-spec.md`, `specs/data-schema.md` |
 | AI 상담, 개인정보 | `specs/ai-counseling-spec.md` |
+| 구현 단계, 기술 스택 | `specs/plan.md` |
+| 구조, DB, API, 보안 | `specs/architecture.md`, `database-design.md`, `api-spec.md`, `security-spec.md` |
+| AI 구현 구조 | `specs/ai-architecture.md` |
 | 작업 방식, 승인, 검증 | `specs/harness-spec.md` |
 | AI 평가 | `evals/README.md` |
 | 지난 결정, 알려진 문제 | `docs/decisions.md`, `docs/known-issues.md` |
@@ -84,4 +87,4 @@ Claude Code는 이 폴더(`my-poly/`)에서 실행한다. 상위 폴더에서 �
 
 ## 현재 상태
 
-Specify 단계(검토 대기), 다음은 Plan이다. 기술 스택은 미정이고 코드는 없다. 최신 상태는 `docs/progress.md`를 따른다.
+Plan 승인 대기, 다음은 Tasks다. 기술 스택은 후보 상태이고 코드는 없다. 최신 상태는 `docs/progress.md`를 따른다.

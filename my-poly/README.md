@@ -18,13 +18,13 @@ AI 제공업체의 데이터 처리 정책, 개인정보 국외 이전, 미성�
 
 ## 진행 상태
 
-SDD(명세 주도 개발) 방식으로 진행하며, 현재는 Specify 검토 단계입니다. 실행 가능한 코드는 아직 없습니다.
+SDD(명세 주도 개발) 방식으로 진행하며, 현재는 Plan 승인 대기 단계입니다. 기술 스택은 아직 확정 전입니다. 실행 가능한 코드는 아직 없습니다.
 
 | 단계 | 상태 |
 |---|---|
 | 1. Constitution | 초안 작성 |
-| 2. Specify | 요구사항, 데이터 출처·구조, 매칭, AI 상담 명세 초안 작성, 검토 대기 |
-| 3. Plan | 시작 전 |
+| 2. Specify | 요구사항, 데이터 출처·구조, 매칭, AI 상담 명세 초안 작성 |
+| 3. Plan | 설계 초안 작성, 승인 대기 |
 | 4. Tasks | 시작 전 |
 | 5. Implement | 시작 전 |
 | 6. Validate | 시작 전 |
@@ -40,5 +40,6 @@ SDD(명세 주도 개발) 방식으로 진행하며, 현재는 Specify 검토 �
 - [Harness 운영 명세](specs/harness-spec.md)
 - [진행 상황](docs/progress.md) · [의사결정](docs/decisions.md) · [알려진 문제](docs/known-issues.md)
 - [AI 평가](evals/README.md)
-- [구현 계획](specs/plan.md)
+- [구현 계획](specs/plan.md) · [아키텍처](specs/architecture.md) · [DB 설계](specs/database-design.md)
+- [API 설계](specs/api-spec.md) · [AI 구조](specs/ai-architecture.md) · [보안 설계](specs/security-spec.md)
 - [작업 목록](specs/tasks.md)

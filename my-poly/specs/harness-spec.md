@@ -183,8 +183,52 @@ API 키, 개인정보, 민감정보, 사용자 입력 원문은 어떤 기록에
 | HQ-4 | 비밀값 검사 훅을 Plan 전에 먼저 둘 것인가? (온통청년 키를 받으면 위험이 생김) | 키를 `.env`에 넣기 전에 도입 |
 | HQ-5 | CI를 쓸 것인가? | Plan에서 결정 |
 
+## 11. 기술 스택 기반 검증 계획 (Plan 승인 후 적용)
+
+[plan.md](plan.md)의 후보를 전제로 한다. 아직 설치·설정한 것은 없다.
+
+### 11.1 검사와 실행 위치
+
+| ID | 검사 | 도구(후보) | 명령(제안) | Hook | 스크립트·CI |
+|---|---|---|---|---|---|
+| V-01 | 타입 | `tsc --noEmit` | `npm run typecheck` | Stop | CI |
+| V-02 | 품질·형식 | ESLint, Prettier | `npm run lint` | PostToolUse (수정 파일) | CI |
+| V-03 | 단위 (마스킹·탐지·엔진) | Vitest | `npm run test:unit` | Stop | CI |
+| V-04 | 통합 (API, 저장소, RLS) | Vitest | `npm run test:int` | — | CI |
+| V-10 | E2E (모바일·PC, 접근성 기본) | Playwright | `npm run test:e2e` | — | CI |
+| V-05 | 자격·분류 | Vitest + `eligibility.jsonl` | `npm run eval:rules` | Stop | CI |
+| V-06 | 개인정보 노출 (로그·번들·데이터) | 자체 스크립트 | `npm run check:privacy` | PreToolUse (쓰기) | CI |
+| V-07 | 비밀값 | gitleaks | `npm run check:secrets` | PreToolUse (쓰기) | 커밋 전, CI |
+| V-08 | AC 추적 | 자체 스크립트 | `npm run check:ac` | — | CI |
+| V-09 | AI 평가 | 자체 실행기 | `npm run eval:ai` | **Hook에 두지 않음** | 수동, 비용 승인 |
+| V-11 | 의존성 취약점 | `npm audit` | `npm run check:deps` | — | CI |
+
+`npm run verify` = V-01, 02, 03, 05, 06, 07. 단계 완료 전에는 V-04, 08, 10, 11까지 실행한다.
+
+### 11.2 완료 차단
+
+- `verify` 실패 시 작업을 완료로 처리하지 않는다. Stop Hook이 실패 내용을 돌려주고, CI 실패는 병합하지 않는다.
+- Stop Hook은 `stop_hook_active`를 확인하고, 4.1의 상한에 닿으면 계속 고치지 않고 **실패 상태 그대로 보고**한다.
+- 검사 설정, 기대값, 평가 사례를 약화시키는 변경은 승인 대상이다. CI에서 테스트 삭제·건너뛰기(`skip`, `only`)를 검사한다.
+
+### 11.3 AC 추적
+
+테스트 제목에 `AC-04-2`, `T-13`, `AT-11` 같은 ID를 넣는다. V-08은 현재 구현 단계의 AC 중 테스트가 없는 것을 목록으로 낸다. 자동 확인이 어려운 AC는 수동 확인 목록에 두고 결과를 `progress.md`에 적는다. 목록에 있다는 것이 충족을 뜻하지 않는다.
+
+### 11.4 도입
+
+| 단계 | 도입 |
+|---|---|
+| I-0 | V-01, 02, 03, 07, `verify`, PreToolUse·Stop Hook, CI |
+| I-1 | V-05, 08, 10 |
+| I-2 | V-04, 11 |
+| I-3 | V-06 확장, V-09 |
+
+Hook 스크립트와 `.claude/settings.json` 등록은 승인 후 한다. 대상 경로가 `$CLAUDE_PROJECT_DIR` 기준이므로 `my-poly/`에서 실행해야 한다 (KI-01).
+
 ## 변경 이력
 
 | 날짜 | 내용 |
 |---|---|
 | 2026-12-07 | 초안 작성 |
+| 2026-12-07 | 11절 기술 스택 기반 검증 계획 추가 |
