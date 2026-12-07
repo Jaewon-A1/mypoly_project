@@ -65,14 +65,32 @@
 | 응답 형식 | 명세는 xml/json, 이용방법 안내는 XML (확인 필요) |
 | 코드표 | https://www.youthcenter.go.kr/downloadform/API코드정보.xlsx |
 
-**키 발급 후 검증할 것:** 연령 제한 여부(`sprtTrgtAgeLmtYn`)의 Y/N 의미, 소득 금액 단위, 신청기간(`aplyYmd`) 형식, `pageSize` 최대값, 호출 제한, 검색 파라미터 동작 여부(제3자 보고 있음), 지역코드(`zipCd`)의 전국 정책 표현 방식.
+**연결 확인 (2026-12-07):** 성공. 인증 실패는 HTTP 403. 환경변수 이름은 `YOUTH_POLICY_API_KEY`(5.2의 예상 이름 `YOUTHCENTER_API_KEY`를 대체). 상세는 [분석 문서](../docs/youth-policy-api-analysis.md).
+
+- 확인됨: 신청기간 형식 `YYYYMMDD ~ YYYYMMDD`, 지역은 대상 시·군·구 코드 나열(전국 표시 값 없음), `zipCd` 검색 동작
+- 미확인: 연령 `Y/N`의 의미, 소득 금액 단위, `pageSize` 최대값, 호출 제한, 오류 코드, 그 밖의 검색 파라미터
 
 ### 5.2 API 인증과 키 관리
 
 - 키는 서버 쪽에서만 사용하고 브라우저에 전달하지 않는다.
-- 예상 변수 이름(Plan 단계에서 확정): `YOUTHCENTER_API_KEY`, `DATA_GO_KR_SERVICE_KEY`, `GG_DATA_API_KEY`, `BIZINFO_API_KEY`
+- 예상 변수 이름(Plan 단계에서 확정): `YOUTH_POLICY_API_KEY`(확정), `DATA_GO_KR_SERVICE_KEY`, `GG_DATA_API_KEY`, `BIZINFO_API_KEY`
 - 키가 포함된 요청 URL을 로그에 남기지 않는다.
 - 외부 API 요청에 사용자 입력 정보를 넣지 않는다. 데이터는 미리 수집해 두고 매칭은 서비스 내부에서 한다.
+
+### 5.3 운영기관 문의 항목 (답변 전까지 미확정)
+
+사용자가 문의한다. 문의처로 안내된 주소: ycmaster@keis.or.kr. 문의 일정과 출처별 권한은 [data-source-fallback-spec.md](data-source-fallback-spec.md)에서 관리한다.
+
+| # | 질문 | 상태 | 답변 전 처리 | 답변에 따라 바뀌는 것 |
+|---|---|---|---|---|
+| Q1 | API 데이터를 저장하고 가공할 수 있나요? 보관 기간 제한이 있나요? | 미확정 | 저장 안 함 | DB, 수집 |
+| Q2 | 무료 공개 웹서비스에서 정책 정보를 보여줄 수 있나요? 출처 표시 방식은요? | 미확정 | 공개 안 함 | 배포 |
+| Q3 | 정책 설명을 외부 AI 서비스로 보내 신청 조건을 구조화해도 되나요? | 미확정 | 전송 안 함 | policy-processing |
+| Q4 | `sprtTrgtAgeLmtYn`의 Y와 N은 각각 무슨 뜻이며, 최소·최대 0은요? | 미확정 | 판정에 쓰지 않음 | 연령 판정 |
+| Q5 | `zipCd`는 거주 요건인가요? 전국 정책의 표현과 코드 기준(시행일 포함)은요? | 미확정 | 판정에 쓰지 않음 (관련성 참고만) | 지역 판정 |
+| Q6 | 소득 최소·최대 금액의 단위와 기준은요? | 미확정 | 숫자 비교 안 함 | 소득 판정 |
+| Q7 | 호출 제한과 최대 `pageSize`는요? | 미확정 | 추가 호출 보류 | 수집 주기 |
+| Q8 | 오류 코드와 권장 갱신 주기는요? | 미확정 | 403만 확인 | 오류 처리 |
 
 ## 6. API가 확인되지 않은 곳
 

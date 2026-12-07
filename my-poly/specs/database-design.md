@@ -10,7 +10,7 @@ PostgreSQL(Supabase)을 전제로 한 설계이며, 데이터베이스는 아직
 
 - 저장: 정책 데이터, 출처·수집 기록, 기관, AI 이용 횟수
 - **저장하지 않음:** 사용자 프로필, 서술 원문, 상담 기록, 민감정보, 추천 결과
-- 정책 원본의 저장·재배포는 출처별 이용 조건 확인 후 적재한다 (`sources.terms_status`).
+- 정책 원본의 저장·재배포는 출처별 권한이 확인된 경우에만 한다 (`source_permissions`).
 
 ## 2. 테이블 후보의 조정
 
@@ -49,8 +49,12 @@ erDiagram
 | id | text PK | `S01` 등 data-sources ID |
 | name, url | text | |
 | method | text | api / file / crawl / manual |
-| terms_status | text | confirmed / unconfirmed / forbidden. `confirmed`가 아니면 공개 적재 안 함 |
+| enabled | boolean default false | 출처 활성 여부 |
 | attribution | text null | 출처 표시 문구 |
+
+### source_permissions
+
+`source_id FK, permission text(collect/store/process/ai_transfer/publish/commercial), status text(allowed/conflicting/unconfirmed/forbidden) default 'unconfirmed', evidence_url text null, checked_at date null, checker_role text null, conditions text null`, PK `(source_id, permission)`. 제약: `allowed`이면 `evidence_url`, `checked_at` 필수. 데이터셋마다 `sources` 한 행을 둔다.
 
 ### policies
 
@@ -102,6 +106,14 @@ erDiagram
 | source_record_id | uuid FK null | 근거 |
 
 인덱스: `(policy_id)`. 제약: `node_type='condition'`이면 `kind`, `constraint_state` 필수.
+
+### 검증 수준·근거 (후보, data-schema 6.1)
+
+- `policy_conditions`에 추가: `verification_level smallint`, `anomaly text`, `assumed boolean`
+- `condition_evidence(id, condition_id FK cascade, source_record_id FK, field text, quote text, start_pos int, end_pos int, content_hash text)`
+- `processing_runs(id, method text(rule/ai/manual), version text, started_at, input_tokens int null, output_tokens int null, status text)`; 조건은 `processing_run_id`로 참조
+- `condition_reviews(id, condition_id FK, action text(approve/edit/reject), reviewer_role text, reviewed_at, source_url text)`
+- 정책의 수준은 저장하지 않고 조건에서 계산한다 (조회 성능 문제가 있으면 캐시 열 추가)
 
 ### categories / policy_categories
 

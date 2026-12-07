@@ -1,0 +1,44 @@
+// quick: 빠른 검사(Stop Hook). full: 단계 완료 전 전체 검사.
+// 아직 없는 검증은 "미구현"으로 따로 보여주며 통과로 세지 않는다.
+import { spawnSync } from "node:child_process";
+import { ROOT } from "./checks/files.ts";
+
+const mode = process.argv[2] === "full" ? "full" : "quick";
+const steps: [string, string, boolean][] = [
+  ["타입 검사", "typecheck", true],
+  ["단위 테스트", "test", true],
+  ["비밀값 검사", "check:secrets", true],
+  ["개인정보 정적 검사", "check:privacy", true],
+  ["ESLint", "lint", false],
+  ["빌드", "build", false],
+  ["E2E (개발 환경 확인)", "test:e2e", false],
+  ["의존성 취약점", "check:deps", false],
+];
+const NOT_IMPLEMENTED = [
+  "통합 테스트 (API·저장소 없음)",
+  "데이터 이용 권한 검증 (V-34~38, TK-103)",
+  "신청 자격·분류 검증 (V-05·V-41~43, TK-104·106)",
+  "AI 평가 (E-01~19)",
+  "접근성·화면 검증 (V-12~22)",
+];
+
+const results: string[] = [];
+let failed = false;
+for (const [label, script, quick] of steps) {
+  if (mode === "quick" && !quick) {
+    results.push(`미실행  ${label}`);
+    continue;
+  }
+  // script 이름은 위 목록의 고정 값뿐이다.
+  const r = spawnSync(`npm run --silent ${script}`, { cwd: ROOT, shell: true, encoding: "utf8" });
+  const ok = r.status === 0;
+  failed ||= !ok;
+  results.push(`${ok ? "통과  " : "실패  "}  ${label}`);
+  if (!ok) console.log(`\n--- ${label} 출력 ---\n${(r.stdout + r.stderr).split("\n").slice(-30).join("\n")}`);
+}
+
+console.log(`\n[verify:${mode}]`);
+for (const line of results) console.log(`  ${line}`);
+for (const line of NOT_IMPLEMENTED) console.log(`  미구현  ${line}`);
+console.log(failed ? "결과: 실패" : "결과: 실행한 검사는 통과");
+process.exitCode = failed ? 1 : 0;

@@ -22,7 +22,7 @@
 |---|---|---|
 | `OPENAI_API_KEY`, `OPENAI_MODEL` | AI | 서버 |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | DB | 서버, 수집 작업 |
-| `YOUTHCENTER_API_KEY`, `DATA_GO_KR_SERVICE_KEY`, `GG_DATA_API_KEY`, `BIZINFO_API_KEY` | 수집 | 수집 작업만 |
+| `YOUTH_POLICY_API_KEY`, `DATA_GO_KR_SERVICE_KEY`, `GG_DATA_API_KEY`, `BIZINFO_API_KEY` | 수집 | 수집 작업만 |
 | `RATE_LIMIT_SALT` | 이용 제한 해시 | 서버 |
 | `POLICY_REPOSITORY` | mock / supabase | 설정 |
 
@@ -55,6 +55,8 @@
 | S-11 | 비밀값 커밋 | `.gitignore`, gitleaks(커밋 전·CI), Hook | CI |
 | S-12 | 취약한 의존성 | 잠금 파일, 감사, 보안 릴리스 반영 | CI |
 | S-13 | 교차 사이트 요청으로 AI 호출 | 같은 출처만 허용, Origin 확인 | 통합 |
+
+정책 원문을 외부 AI로 보내는 구조화 작업(도입 검토)은 이용 조건 확인 전에 실행하지 않는다. 보내기 전에 담당자 성명·개인 연락처를 제거하고, 사용자 정보는 포함하지 않으며, 상담용과 다른 키·한도를 쓴다.
 
 ## 5. 로그
 

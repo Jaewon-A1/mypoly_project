@@ -34,8 +34,10 @@
 | 작업 | 읽을 문서 |
 |---|---|
 | 기능·화면 | `specs/requirements.md`의 해당 FR |
-| 정책 데이터 수집 | `specs/data-sources.md`, `specs/data-schema.md` |
+| 정책 데이터 수집 | `specs/data-sources.md`, `specs/data-schema.md`, `specs/data-source-fallback-spec.md` (권한 미확인은 불허) |
+| 작업 목록 | `specs/tasks.md` |
 | 매칭·추천 | `specs/matching-spec.md`, `specs/data-schema.md` |
+| 정책 조건 구조화·검증·검수 | `specs/policy-processing-spec.md`, `docs/youth-policy-api-analysis.md` |
 | AI 상담, 개인정보 | `specs/ai-counseling-spec.md` |
 | 구현 단계, 기술 스택 | `specs/plan.md` |
 | 구조, DB, API, 보안 | `specs/architecture.md`, `database-design.md`, `api-spec.md`, `security-spec.md` |
@@ -81,6 +83,13 @@
 
 Claude Code는 이 폴더(`my-poly/`)에서 실행한다. 상위 폴더에서 실행하면 `.claude/settings.json`이 적용되지 않는다.
 
+## 명령
+
+```bash
+npm run verify:quick   # 타입, 단위, 비밀값, 개인정보
+npm run verify         # 위 + 린트, 빌드, E2E, 의존성
+```
+
 ## 보안
 
 - 비밀값(API 키 등)은 `.env`에만 두고 커밋하지 않는다.
@@ -88,4 +97,4 @@ Claude Code는 이 폴더(`my-poly/`)에서 실행한다. 상위 폴더에서 �
 
 ## 현재 상태
 
-Plan 승인 대기, 다음은 Tasks다. 기술 스택은 후보 상태이고 코드는 없다. 최신 상태는 `docs/progress.md`를 따른다.
+Implement 단계. Phase 1(개발 환경)과 TK-004 완료, Phase 2는 승인 전이다. 화면은 자리 화면뿐이다. DB·AI·배포는 미확정이다. 실제 정책 API는 승인 없이 호출하지 않는다. 최신 상태는 `docs/progress.md`를 따른다.

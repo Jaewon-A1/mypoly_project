@@ -1,0 +1,28 @@
+{
+  "_note": "가상 응답. 실제 API의 구조만 본떴고 값은 모두 지어낸 것이다. 실제 정책 데이터를 넣지 않는다.",
+  "resultCode": 200,
+  "resultMessage": "성공적으로 데이터를 가지고 왔습니다.",
+  "result": {
+    "pagging": { "totCount": 2, "pageNum": 1, "pageSize": 10 },
+    "youthPolicyList": [
+      {
+        "plcyNo": "00000000000000000001", "plcyNm": "[가상] 청년 취업 준비 지원", "plcyExplnCn": "가상 설명", "plcySprtCn": "가상 지원 내용",
+        "lclsfNm": "일자리", "mclsfNm": "취업", "plcyAprvSttsCd": "0044002",
+        "sprtTrgtMinAge": "19", "sprtTrgtMaxAge": "34", "sprtTrgtAgeLmtYn": "N", "zipCd": "41171,41173",
+        "earnCndSeCd": "0043001", "earnMinAmt": "0", "earnMaxAmt": "0", "earnEtcCn": "",
+        "mrgSttsCd": "0055003", "jobCd": "0013003", "schoolCd": "0049010", "plcyMajorCd": "0011009", "sbizCd": "0014010",
+        "addAplyQlfcCndCn": "해당 없음", "ptcpPrpTrgtCn": "해당 없음",
+        "aplyPrdSeCd": "0057001", "aplyYmd": "20261101 ~ 20261231",
+        "refUrlAddr1": "https://example.org/policy/1", "aplyUrlAddr": "www.example.org", "operInstCdNm": "[가상] 기관",
+        "operInstPicNm": "가상담당자", "sprvsnInstPicNm": "가상담당자", "lastMdfcnDt": "2026-12-01 09:00:00"
+      },
+      {
+        "plcyNo": "00000000000000000002", "plcyNm": "[가상] 조건이 모호한 지원", "mclsfNm": "없는분류", "plcyAprvSttsCd": "0044002",
+        "sprtTrgtMinAge": "0", "sprtTrgtMaxAge": "0", "sprtTrgtAgeLmtYn": "Y", "zipCd": "27110",
+        "earnCndSeCd": "0043003", "earnEtcCn": "가상 소득 기준", "jobCd": "0013009", "schoolCd": "", "sbizCd": "0014005",
+        "addAplyQlfcCndCn": "관심 있는 전국 청년(타지역 포함)", "ptcpPrpTrgtCn": "공고문 확인",
+        "aplyPrdSeCd": "0057001", "aplyYmd": "20260230 ~ 20260101", "refUrlAddr1": ""
+      }
+    ]
+  }
+}

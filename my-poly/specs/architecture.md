@@ -163,6 +163,35 @@ flowchart LR
 
 출처 모듈은 `fetch(가져오기)`와 `map(공통 구조 변환)`만 구현하고, 이후 단계는 공유한다. 한 출처의 실패가 다른 출처에 영향을 주지 않는다. 적재는 한 출처 단위로 성공하거나 되돌린다.
 
+### 5.4 AI 기반 정책 조건 구조화 (도입 검토, 미구현)
+
+5.3의 "정규화" 앞뒤에 선택 단계를 더한다. 상세는 [policy-processing-spec.md](policy-processing-spec.md).
+
+```mermaid
+flowchart LR
+  A["수집"] --> B["규칙 전처리"] --> C["AI 추출<br/>(선택)"] --> D["근거 연결"] --> E["자동 검증"] --> F["검수 대기열"] --> G["정규화·저장"] --> H["매칭"]
+```
+
+| 모듈 | 위치 (제안) | 의존 |
+|---|---|---|
+| 추출기 | `ingestion/structuring/` | LLM 인터페이스. 상담 모듈과 키·한도 분리 |
+| 검증기 | `ingestion/structuring/validate` | 규칙만 |
+| 검수 적용 | `ingestion/reviews` | 검수 파일 |
+
+매칭 엔진은 AI를 부르지 않고 저장된 조건과 검증 상태만 읽는다. 추출 실패 시 L1 데이터로 계속한다.
+
+### 5.5 다중 출처와 권한 검증
+
+온통청년에 종속되지 않는다. 출처별 Adapter, 출처 등록부(활성·권한), 수집·AI 전송·저장·노출 직전의 권한 검증을 둔다. 상세: [data-source-fallback-spec 4절](data-source-fallback-spec.md#4-다중-출처-구조)
+
+| 모듈 (제안) | 역할 |
+|---|---|
+| `ingestion/sources/<ID>/` | Adapter (`fetch`, `map`) |
+| `ingestion/registry` | 활성·권한 조회, 기본 불허 |
+| `ingestion/gate` | 단계별 권한 검사 |
+
+저장소 인터페이스는 노출 권한이 없는 출처의 정책을 돌려주지 않는다. Mock 저장소는 가상 출처 `MOCK`만 가진다.
+
 ## 6. 오류 대응
 
 | 장애 | 감지 | 대응 | 사용자에게 |

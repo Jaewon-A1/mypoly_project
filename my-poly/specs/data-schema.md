@@ -153,7 +153,19 @@ API의 구조화 필드만 받은 상태는 `complete`가 아니다. 추가 자�
 
 ## 5. 출처 필드 대응
 
-### 5.1 온통청년 `getPlcy` (키 발급 후 실제 응답으로 검증)
+### 5.1 온통청년 `getPlcy` (2026-12-07 표본 29건 확인)
+
+항목별 타입·변환·누락 처리는 [분석 문서 4절](../docs/youth-policy-api-analysis.md#4-필드-매핑). 기존 구조와의 차이:
+
+| 항목 | 차이와 처리 |
+|---|---|
+| 지원 금액, 문의처, 모집 상태 | 필드 없음. 금액·문의처는 비우고 모집 상태는 계산 |
+| 연령 | 뜻이 확인되지 않아 판정에 쓰지 않음. 값은 `assumed`로 보관 (D-33) |
+| 지역 | `zipCd`는 판정에 쓰지 않고 관련성 참고 신호로 보관 (D-33) |
+| 소득 | "무관"만 `none`. 금액 단위 미확인이라 숫자 비교 안 함 |
+| 운영기관 | 부서명만 오는 경우가 있음 |
+| `completeness` | API만으로는 항상 `partial` |
+
 
 | 공통 항목 | 원본 필드 |
 |---|---|
@@ -184,7 +196,7 @@ API의 구조화 필드만 받은 상태는 `complete`가 아니다. 추가 자�
 | 취약계층 및 금융지원 | 금융 및 자산 형성 (내용에 따라 복지 및 건강) |
 | 미래역량강화, 교육비지원, 온라인교육 | 교육 |
 | 건강 | 복지 및 건강 |
-| 예술인지원, 문화활동 | 문화 및 생활 |
+| 예술인지원, 문화활동, 문화활동 및 생활지원(실제 응답) | 문화 및 생활 |
 | 청년참여, 정책인프라구축, 청년국제교류, 권익보호 | 기타 |
 
 ### 5.3 다른 출처
@@ -214,6 +226,24 @@ API의 구조화 필드만 받은 상태는 `complete`가 아니다. 추가 자�
 | URL 형식 | 해당 URL 비움, 출처 URL이면 게시 보류 |
 | 승인 상태가 있는 출처는 승인 건만 (`plcyAprvSttsCd` 002) | 게시 안 함 |
 | 구조화 값과 원문 숫자 불일치 | `conflict` |
+
+### 6.1 검증 수준 (후보)
+
+수준의 의미와 판정 사용 규칙은 [policy-processing-spec 3절](policy-processing-spec.md#3-검증-수준)이 원본이다.
+
+| 대상 | 항목 | 값 |
+|---|---|---|
+| 조건 | `verification_level` | 0~4 |
+| 조건 | `anomaly` | none / conflict / stale / unavailable |
+| 조건 | `assumed` | 공식 확인 전 해석에 기댔는지 |
+| 조건 | `evidence[]` | 원본 필드, 인용문, 위치, 원문 해시 |
+| 조건 | `processing` | 방식(rule / ai / manual), 버전, 일시 |
+| 정책 | `verification_level` | 필수·제외 조건 중 최소값 (계산) |
+| 정책 | `completeness` | complete는 L4 검수로만 |
+| 정책 | `review_status`, `reviewed_at`, `reviewer_role_id`, `review_minutes`, `rereview_reason` | [policy-processing 7.2.1](policy-processing-spec.md#721-검수-기록) |
+| 출처 | `enabled`, 권한 6종(`collect`, `store`, `process`, `ai_transfer`, `publish`, `commercial`)의 상태·근거·확인일 | [fallback 1절](data-source-fallback-spec.md#1-권한-항목과-상태) |
+
+위 표의 수준 도입으로 6절의 `collected`는 L0~L1, `reviewed`는 L4에 해당하며, `conflict`·`stale`·`unavailable`은 `anomaly`로 옮긴다. 4.2의 `structured_by`에는 `ai`를 추가하고 `auto`는 `ai`를 뜻하던 값으로 대체한다.
 
 ## 7. 중복 제거
 
@@ -284,3 +314,5 @@ API의 구조화 필드만 받은 상태는 `complete`가 아니다. 추가 자�
 | 2026-12-07 | 9절 사용자 상황 데이터 추가 |
 | 2026-12-07 | 민감정보·동의·사용량 항목, 비저장 범위 반영 |
 | 2026-12-07 | 4.4 지역 표현 추가 (승인) |
+| 2026-12-07 | 온통청년 실제 응답 확인 결과 반영 (5.1, 5.2) |
+| 2026-12-07 | 6.1 검증 수준·원문 근거 항목 (후보) |

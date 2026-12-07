@@ -1,6 +1,8 @@
 # Plan: 기술 스택 및 구현 계획
 
-> 상태: 초안 (사용자 승인 대기). **기술 스택은 아직 확정되지 않았다.**
+> 상태: **기본 스택 승인** (TD-01·02·05·07, D-43). DB·AI·임베딩·배포는 미확정
+> 승인·설치: TypeScript 6.0.3, Next.js 16.5.0, React 19.3.1, Tailwind CSS 4.3.5, Zod 4.6.7, Vitest 5.1.2, Playwright 1.65.2, ESLint 10.16.0, Node 26, Claude Code Hooks. Prettier·gitleaks·GitHub Actions는 승인 목록에 없어 도입하지 않음
+> 구현 순서는 [tasks.md](tasks.md)의 Phase 1~5
 > 최종 수정: 2026-12-07 / 버전·가격 확인일: 2026-12-07
 > 상세: [architecture.md](architecture.md), [database-design.md](database-design.md), [api-spec.md](api-spec.md), [ai-architecture.md](ai-architecture.md), [security-spec.md](security-spec.md), [harness-spec.md](harness-spec.md)
 
@@ -128,6 +130,8 @@ requirements의 Phase 1~3(제품 범위)과 헷갈리지 않도록 **구현 단�
 | I-4 | 정형·비정형 통합, 충돌, 추가 질문 | FR-08, 12 | T-31~39, E-06 |
 | 공개 전 | 법적 검토, 이용 조건, 접근성, 보안 점검 | LR-1~5 | **전부 확인되기 전에는 공개하지 않음** |
 | I-5 | 임베딩, 의미 검색, RAG, Tool Calling, 에이전트 | 제품 Phase 3 | 필요성 검증 후 별도 명세 |
+
+**데이터 분석 반영 (2026-12-07):** I-1의 매칭 엔진은 검증 수준·모집 상태 예외([policy-processing-spec.md](policy-processing-spec.md))를 포함한다. I-2 전에 운영기관 답변과 표본 분석이 필요하다. AI 조건 구조화는 이용 조건 확인 후 I-2와 I-3 사이의 선택 단계로 검토한다.
 
 ## 11. 위험과 대응
 

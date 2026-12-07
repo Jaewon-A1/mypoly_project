@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* 승인된 D안 토큰의 일부 (specs/design-system.md). 나머지는 화면 구현(TK-109)에서 추가한다. */
+@theme {
+  --color-bg: #fcf8f3;
+  --color-text: #242333;
+  --color-text-muted: #5c5a70;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  word-break: keep-all;
+}

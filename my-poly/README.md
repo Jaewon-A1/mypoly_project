@@ -25,9 +25,20 @@ SDD(명세 주도 개발) 방식으로 진행하며, 현재는 Plan 승인 대�
 | 1. Constitution | 초안 작성 |
 | 2. Specify | 요구사항, 데이터 출처·구조, 매칭, AI 상담 명세 초안 작성 |
 | 3. Plan | 디자인 방향 승인([Warm Intelligence](docs/design/README.md)), 시스템 설계 검토 중, 기술 스택 승인 대기 |
-| 4. Tasks | 시작 전 |
-| 5. Implement | 시작 전 |
+| 4. Tasks | Phase 1~5 작업 목록 작성 |
+| 5. Implement | Phase 1(개발 환경) 완료, 검토 대기 |
 | 6. Validate | 시작 전 |
+
+## 개발 환경
+
+Node 26 이상. 외부 서비스나 인증키 없이 실행됩니다.
+
+```bash
+npm install
+npx playwright install chromium
+npm run dev        # http://localhost:3000
+npm run verify     # 전체 검사
+```
 
 ## 문서
 
@@ -36,6 +47,8 @@ SDD(명세 주도 개발) 방식으로 진행하며, 현재는 Plan 승인 대�
 - [데이터 출처 명세](specs/data-sources.md)
 - [데이터 구조 명세](specs/data-schema.md)
 - [정책 매칭 명세](specs/matching-spec.md)
+- [데이터 출처 권한·대체 전략](specs/data-source-fallback-spec.md)
+- [정책 데이터 처리·검증 명세](specs/policy-processing-spec.md) · [온통청년 API 분석](docs/youth-policy-api-analysis.md)
 - [AI 정책 상담 명세](specs/ai-counseling-spec.md)
 - [Harness 운영 명세](specs/harness-spec.md)
 - [진행 상황](docs/progress.md) · [의사결정](docs/decisions.md) · [알려진 문제](docs/known-issues.md)

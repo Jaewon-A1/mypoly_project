@@ -143,7 +143,7 @@ type Evaluation = {
 
 | 대상 | 사용 위치 | 확정된 것 | **미확정 (확인 전 구현 금지)** |
 |---|---|---|---|
-| 온통청년 | 수집 | 주소·파라미터는 [data-sources 5.1](data-sources.md#51-온통청년-mvp-우선-출처) | 실제 응답 형식, 호출 제한, 페이지 크기, 코드 의미, 이용 조건 |
+| 온통청년 | 수집 | `GET /go/ythip/getPlcy`, `apiKeyNm`, `rtnType=json`, 본문 `resultCode=200`·`result.pagging`·`result.youthPolicyList`, 인증 실패 403 ([분석](../docs/youth-policy-api-analysis.md)) | 호출 제한, 최대 페이지 크기, 오류 코드, 일부 코드 의미, 이용 조건 |
 | 기타 공식 API | 수집 | data-sources 4절 | 출처별 응답·제한 |
 | OpenAI | API-07~09 | 서버에서만 호출 | 모델, 보관 설정, 한도 ([ai-architecture.md](ai-architecture.md)) |
 | Supabase | 저장소 | 서버 전용 접근 | 리전·요금제 |
