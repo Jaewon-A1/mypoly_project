@@ -1,0 +1,5 @@
+# 저장소 루트에서 실행한 도구가 만드는 파일. 프로젝트 규칙은 my-poly/.gitignore
+.playwright-mcp/
+.env
+.env.*
+!.env.example

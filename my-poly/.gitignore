@@ -16,4 +16,22 @@ Thumbs.db
 # 로그
 *.log
 
-# 기술 스택별 항목은 Plan 단계에서 추가한다.
+# 의존성
+node_modules/
+
+# Next.js / TypeScript 빌드 산출물
+/.next/
+/out/
+/build/
+*.tsbuildinfo
+next-env.d.ts
+
+# 테스트 결과
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+
+# 도구
+.vercel/
+.playwright-mcp/

@@ -24,7 +24,7 @@ SDD(명세 주도 개발) 방식으로 진행하며, 현재는 Plan 승인 대�
 |---|---|
 | 1. Constitution | 초안 작성 |
 | 2. Specify | 요구사항, 데이터 출처·구조, 매칭, AI 상담 명세 초안 작성 |
-| 3. Plan | 설계 초안 작성, 승인 대기 |
+| 3. Plan | 디자인 방향 승인([Warm Intelligence](docs/design/README.md)), 시스템 설계 검토 중, 기술 스택 승인 대기 |
 | 4. Tasks | 시작 전 |
 | 5. Implement | 시작 전 |
 | 6. Validate | 시작 전 |
@@ -42,4 +42,5 @@ SDD(명세 주도 개발) 방식으로 진행하며, 현재는 Plan 승인 대�
 - [AI 평가](evals/README.md)
 - [구현 계획](specs/plan.md) · [아키텍처](specs/architecture.md) · [DB 설계](specs/database-design.md)
 - [API 설계](specs/api-spec.md) · [AI 구조](specs/ai-architecture.md) · [보안 설계](specs/security-spec.md)
+- [UI/UX 명세](specs/ui-ux-spec.md) · [디자인 시스템](specs/design-system.md) · [사용자 흐름](specs/user-flow.md) · [와이어프레임](specs/wireframes.md)
 - [작업 목록](specs/tasks.md)

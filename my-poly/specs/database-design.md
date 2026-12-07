@@ -110,7 +110,10 @@ erDiagram
 
 ### regions / policy_regions
 
-- `regions(code char(5) PK, sido text, sigungu text null, parent_code char(5) null)` — 법정동 코드
+- `regions(code text PK, name text, level text, parent_code text null FK, valid_from date, valid_to date null)` — 코드 자릿수는 공식 자료와 API 분석 후 확정
+- `region_successions(old_code FK, new_code FK, relation text(contains/partial))`, PK 두 코드
+- `source_region_map(source_id FK, source_code text, region_code FK null)`, PK `(source_id, source_code)` — 대응 실패는 null로 남겨 검수
+- `policies.region_scope text` (nationwide / restricted / unknown). 조건의 기준(거주·근무 등)은 `policy_conditions.value`에 둔다
 - `policy_regions(policy_id FK, region_code FK)`, PK 두 필드, 인덱스 `(region_code)`
 
 `policy_regions`는 **목록 검색용 요약**이다. 자격 판정은 `policy_conditions`를 쓴다. 지역 행이 없다고 전국을 뜻하지 않는다.

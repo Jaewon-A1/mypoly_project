@@ -134,10 +134,10 @@ sequenceDiagram
   participant S as 서버
   participant L as OpenAI
   U->>U: 서술 입력 (2,000자)
-  U->>U: 위기 탐지 → 필요하면 연락처 우선 표시
+  U->>U: 분석 요청 → 위기 탐지, 필요하면 연락처 우선 표시
+  U->>U: 처리 안내와 동의
   U->>U: 민감 표현 제거, 식별 정보 마스킹
-  U->>U: 동의 안내 (보낼 내용 미리보기)
-  U->>S: POST /api/counsel/sessions (동의)
+  U->>S: POST /api/counsel/sessions (동의 여부만)
   U->>S: POST /api/counsel/analyze (가린 서술)
   S->>S: 상한 확인, 재마스킹
   S->>L: 구조화 출력 요청
@@ -151,7 +151,7 @@ sequenceDiagram
   S-->>U: 결과 + 질문 1~2개
 ```
 
-서술을 먼저 쓰고 전송 직전에 동의를 받는다. 위기 탐지는 동의와 무관하게 브라우저에서 먼저 동작한다. 이 순서는 ai-counseling-spec 3절과 다르며 [KI-02](../docs/known-issues.md)에서 확인을 요청한다.
+순서의 원본은 ai-counseling-spec 3절이다. 위기 탐지는 동의와 무관하게 브라우저에서 동작하며, 동의 전에는 서술이 브라우저를 벗어나지 않는다.
 
 ### 5.3 정책 데이터 수집
 

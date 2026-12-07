@@ -40,6 +40,7 @@
 | 구현 단계, 기술 스택 | `specs/plan.md` |
 | 구조, DB, API, 보안 | `specs/architecture.md`, `database-design.md`, `api-spec.md`, `security-spec.md` |
 | AI 구현 구조 | `specs/ai-architecture.md` |
+| 화면, 디자인 | `specs/ui-ux-spec.md`, `design-system.md`, `user-flow.md`, `wireframes.md`, 승인 시안 `docs/design/` |
 | 작업 방식, 승인, 검증 | `specs/harness-spec.md` |
 | AI 평가 | `evals/README.md` |
 | 지난 결정, 알려진 문제 | `docs/decisions.md`, `docs/known-issues.md` |
