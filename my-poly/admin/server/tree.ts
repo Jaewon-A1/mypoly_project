@@ -1,6 +1,9 @@
 // 초안의 조건 트리 편집. 묶음의 뜻은 매칭 엔진과 같다: all_of(모두), any_of(하나 이상), 최상위는 모두 충족.
 // 빈 묶음은 만들지 않는다. 빈 any_of는 아무도 통과할 수 없고 빈 all_of는 누구나 통과하게 된다.
+import { checkTree } from "../../src/domain/tree.ts";
 import type { ConditionRow, PolicyRows } from "../../src/server/repositories/rows.ts";
+
+export { checkTree };
 
 export type TreeOp =
   | { op: "delete"; nodeId: string }
@@ -32,25 +35,6 @@ function group(base: ConditionRow, nodeId: string, type: "all_of" | "any_of"): C
     ...base, node_id: nodeId, node_type: type, condition_id: null, kind: null, constraint_state: null, value: null, original_text: null,
     structured_by: null, verification_level: null, meaning_confirmed: false, assumed: false, anomaly: "none",
   };
-}
-
-/** 부모가 있고, 순환이 없고, 묶음마다 하위 항목이 있고, 하위는 상위와 같은 구분이어야 한다. */
-export function checkTree(rows: ConditionRow[]): string[] {
-  const byId = new Map(rows.map((r) => [r.node_id, r]));
-  const problems: string[] = [];
-  if (byId.size !== rows.length) problems.push("같은 노드 ID가 있어요.");
-  for (const row of rows) {
-    const seen = new Set([row.node_id]);
-    for (let at = row.parent_node_id; at !== null; at = byId.get(at)!.parent_node_id) {
-      const parent = byId.get(at);
-      if (!parent || parent.node_type === "condition") return ["상위 묶음이 없거나 묶음이 아니에요."];
-      if (seen.has(at)) return ["묶음이 서로를 품고 있어요."];
-      if (parent.role !== row.role) return ["신청 자격과 제외 대상을 한 묶음에 섞을 수 없어요."];
-      seen.add(at);
-    }
-    if (row.node_type !== "condition" && !children(rows, row.node_id).length) problems.push("빈 묶음이 생겨요. 묶음을 삭제하거나 풀어 주세요.");
-  }
-  return problems;
 }
 
 export function editTree(content: PolicyRows, change: TreeOp): PolicyRows {

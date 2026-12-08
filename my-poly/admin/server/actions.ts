@@ -1,6 +1,7 @@
 // 검수 앱의 쓰기. 입력을 검증하고 DB 함수만 호출한다. 권한·번호·상태는 DB가 다시 확인한다.
 import { z } from "zod";
 import { VALUE_SCHEMAS } from "../../src/domain/model/policy.ts";
+import { quotedIn } from "../../src/domain/text.ts";
 import { parseRows, type PolicyRows } from "../../src/server/repositories/rows.ts";
 import { CHECKLIST, type ChecklistKey } from "../checklist.ts";
 import { ACTOR, asRole, type Query, type Role } from "./db.ts";
@@ -207,7 +208,7 @@ async function run(query: Query, action: Action): Promise<void> {
         const quotes = open.content.evidence.filter((e) => e.node_id === row.node_id);
         const original = (await record(query, open.policy_id))?.raw;
         if (!original) throw new Refused(422, "원문을 확인할 수 없어 승인할 수 없어요.");
-        if (!quotes.length || !quotes.every((e) => original[e.source_field]?.includes(e.quote))) {
+        if (!quotes.length || !quotes.every((e) => quotedIn(original[e.source_field], e.quote))) {
           throw new Refused(422, "근거 문장이 지정한 원문 항목에 그대로 있지 않아 승인할 수 없어요.");
         }
       }

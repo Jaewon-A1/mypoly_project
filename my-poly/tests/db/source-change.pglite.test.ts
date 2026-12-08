@@ -1,6 +1,6 @@
 // RT-06 / RAC-12: 원문 변경 감지와 재검수, 구조 변경의 재평가. PGlite와 시험 Supabase에서 실행한다.
 import type { PGlite } from "@electric-sql/pglite";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { draftContent, setupApproval } from "./approval-fixture.ts";
 import { count, freshDb, rows } from "./pglite.ts";
 
@@ -78,15 +78,67 @@ test("RAC-12-3 근거 문장이 남아도 같은 항목에 예외가 추가되�
   expect((await policy()).publish_state).toBe("held");
 });
 
-test("RAC-12-4 자격과 무관한 항목만 바뀌면 공개는 유지하고 재검수를 표시한다", async () => {
+const stored = async () => (await rows<{ raw: Record<string, string> }>(db, "select raw from mypoly.policy_source_records where policy_id = 'M02'"))[0]!.raw;
+const values = () => rows(db, "select value as v, verification_level as l from mypoly.policy_conditions where policy_id = 'M02' order by node_id");
+
+test("RAC-15-1 공백·줄바꿈·NFC만 다른 변경은 게시·수준·검수 상태를 바꾸지 않는다", async () => {
   await db.exec("update mypoly.policies set review_status = 'done' where id = 'M02'");
-  const before = (await rows<{ v: unknown }>(db, "select value as v from mypoly.policy_conditions where policy_id = 'M02' order by node_id"));
-  const all = (await rows<{ raw: Record<string, string> }>(db, "select raw from mypoly.policy_source_records where policy_id = 'M02'"))[0]!.raw;
-  await changeSource({ ...all, "사업 개요": "[가상] 문구만 바뀜" });
-  expect(await policy()).toMatchObject({ publish_state: "published", review_status: "needs_rereview" });
-  expect(await level()).toBe(4);
-  // 원문 변경은 조건 값을 고치지 않는다.
-  expect(await rows(db, "select value as v from mypoly.policy_conditions where policy_id = 'M02' order by node_id")).toEqual(before);
+  const before = await values();
+  const same = Object.fromEntries(Object.entries(await stored()).map(([k, v]) => [k, `  ${v.replaceAll(" ", " \n\t ").normalize("NFD")}\r\n`]));
+  await changeSource(same);
+  expect(await policy()).toMatchObject({ publish_state: "published", review_status: "done" });
+  expect(await values()).toEqual(before);
+  expect(await rows(db, "select changed_fields, held from mypoly.source_changes")).toEqual([{ changed_fields: [], held: false }]);
+});
+
+test.each(["안내", "사업 개요", "사업명", "지원 내용", "신청 방법", "신청 링크", "문의처"])("RAC-15-2 %s의 글이 바뀌면 보류한다", async (name) => {
+  const all = { ...(await stored()), [name]: "[가상] 처음 값" };
+  await db.query("update mypoly.policy_source_records set raw = $1 where policy_id = 'M02'", [JSON.stringify(all)]);
+  await changeSource({ ...all, [name]: "[가상] 바뀐 값" });
+  expect(await policy()).toMatchObject({ publish_state: "held" });
+});
+
+test("RAC-15-2 공백을 지워 낱말이 붙는 변경은 의미 변경으로 본다", async () => {
+  const all = await stored();
+  await changeSource({ ...all, "사업 개요": all["사업 개요"]!.replace(" ", "") });
+  expect((await policy()).publish_state).toBe("held");
+});
+
+test("RAC-15-3 항목이 추가되거나 삭제되면 보류한다", async () => {
+  const rest = Object.fromEntries(Object.entries(await stored()).filter(([k]) => k !== "사업 개요"));
+  await changeSource(rest);
+  expect((await policy()).publish_state).toBe("held");
+});
+
+describe("RAC-15-4·5 출처별로 검증 등록한 무관 항목", () => {
+  const register = (name: string) => db.exec(`insert into mypoly.source_harmless_fields (source_id, field, evidence, verified_on, verified_by_role)
+    values ('MOCK-A', '${name}', '[가상] 확인 근거', '2026-12-08', 'rights-test')`);
+
+  test("등록한 항목만 바뀌면 유지하고 재검수를 표시하며, 조건 값은 고치지 않는다", async () => {
+    await db.exec("update mypoly.policies set review_status = 'done' where id = 'M02'");
+    await register("사업 개요");
+    const before = await values();
+    await changeSource({ ...(await stored()), "사업 개요": "[가상] 홍보 문구만 바뀜" });
+    expect(await policy()).toMatchObject({ publish_state: "published", review_status: "needs_rereview" });
+    expect(await values()).toEqual(before);
+  });
+  test("등록하지 않은 항목이 함께 바뀌면 보류한다", async () => {
+    await register("사업 개요");
+    await changeSource({ ...(await stored()), "사업 개요": "[가상] 새 문구", 안내: "[가상] 새 안내" });
+    expect((await policy()).publish_state).toBe("held");
+  });
+  test("등록한 항목이라도 근거가 사라지면 보류한다", async () => {
+    await register(field);
+    await changeSource({ ...(await stored()), [field]: "[가상] 전혀 다른 문장" });
+    expect(await level()).toBe(2);
+    expect((await policy()).publish_state).toBe("held");
+  });
+  test("검수·수집 역할은 등록할 수 없다", async () => {
+    for (const role of ["mypoly_editor", "mypoly_reviewer", "mypoly_publisher", "mypoly_ingest"]) {
+      const sql = "insert into mypoly.source_harmless_fields values ('MOCK-A', 'x', 'y', '2026-12-08', 'z')";
+      expect(await code(as(role, sql)), role).toBe("42501");
+    }
+  });
 });
 
 test("RAC-12-5 원문이 없어지면 보류하고, 내용이 같으면 아무것도 하지 않는다", async () => {

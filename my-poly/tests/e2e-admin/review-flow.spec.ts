@@ -358,6 +358,28 @@ test("RT-06 원문이 바뀌면 낡은 초안은 게시할 수 없고, 공개 �
   await expect(page.getByText("안전을 위해 공개를 보류했어요")).toBeVisible();
 });
 
+test("SAC-11 가상 원문 → Mock 구조화 → 검수 → 게시 → 사용자 화면", async () => {
+  execFileSync("node", ["scripts/structuring/run.ts", "data/mock/documents/sample.json"], { env: process.env, stdio: "pipe" });
+  const id = (await sql("select id from mypoly.policies where external_id = 'DOC-ANYANG-001'"))[0].id as string;
+  expect(await publicTitle(id)).toBeNull();
+  await page.goto(`/policies/${id}`);
+  await expect(page.getByRole("heading", { name: "자동 구조화 결과" })).toBeVisible();
+  await expect(page.getByText("AI 모델의 결과가 아니에요")).toBeVisible();
+  await expect(page.getByText(/누락 위험 \d+건/)).toBeVisible();
+  await expect(page.getByText("✓ L4")).toHaveCount(0);
+  await expect(form("게시 승인").getByRole("button", { name: "게시 승인" })).toBeDisabled();
+  await shot("15-structuring");
+  await axe("구조화 결과");
+  await checkAll();
+  await form("전체 검수 완료").getByRole("button").click();
+  await expect(page.getByText("게시 승인은 따로 해야 해요")).toBeVisible();
+  expect(await publicTitle(id)).toBeNull();
+  await form("게시 승인").getByRole("checkbox").check();
+  await form("게시 승인").getByRole("button", { name: "게시 승인" }).click();
+  await expect(page.getByRole("button", { name: "초안 만들기" })).toBeVisible();
+  expect(await publicTitle(id)).toBe("[가상] 안양 청년 취업 준비 지원");
+});
+
 test("좁은 화면에서도 가로로 넘치지 않는다", async () => {
   await page.setViewportSize({ width: 390, height: 800 });
   for (const path of ["/", "/policies", "/policies/DEMO2", "/policies/DEMO2/conditions/DEMO2-age", "/policies/DEMO1/history", "/sources", "/history"]) {

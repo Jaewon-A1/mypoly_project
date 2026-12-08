@@ -8,6 +8,7 @@ import { EvidenceEditor } from "../../EvidenceEditor.tsx";
 import { DraftBadge, KIND, LevelBadge, PERIOD, PERMISSION, PublishBadge, when } from "../../ui.tsx";
 import { Conditions, Differences, differences, Original } from "./parts.tsx";
 import { Structure } from "./Structure.tsx";
+import { StructuringPanel } from "./Structuring.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,8 @@ export default async function Policy({ params }: { params: Promise<{ id: string 
           <ActionForm label="초안 만들기" action={{ type: "start", policyId: id, revision }} submit="초안 만들기" tone="primary" done="초안을 만들었어요." />
         </div>
       )}
+
+      {detail.structuring && <StructuringPanel job={detail.structuring} />}
 
       <div className="two">
         <Original original={detail.original} quotes={shown.evidence.map((e) => e.quote)} />

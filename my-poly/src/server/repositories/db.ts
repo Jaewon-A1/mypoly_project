@@ -2,6 +2,7 @@
 // 접속 구현은 pg.ts. 조회에 실패해도 다른 데이터(가상 포함)로 대신하지 않는다.
 import { dedupe, type SourceRecord } from "../../ingestion/dedupe.ts";
 import { createRegistry } from "../../ingestion/registry.ts";
+import { coalesce } from "./coalesce.ts";
 import type { LoadResult } from "./mock.ts";
 import { fromRows, type Snapshot, toSourceInput } from "./rows.ts";
 
@@ -14,7 +15,16 @@ export type PolicyStore = {
 
 const UNAVAILABLE: LoadResult = { status: "unavailable", policies: [] };
 
+/** 읽기 하나의 상한. 접속·질의 제한(pg.ts)보다 길다. */
+const READ_LIMIT_MS = 12_000;
+
+/** 같은 때의 조회를 합친다(coalesce.ts). 저장소 하나는 접근 범위 하나이므로 다른 범위와는 섞이지 않는다. */
 export function createDbRepository(store: PolicyStore, expected: "mock" | "real"): { load: () => Promise<LoadResult> } {
+  const { load } = createDbLoader(store, expected);
+  return { load: coalesce(load, UNAVAILABLE, READ_LIMIT_MS) };
+}
+
+function createDbLoader(store: PolicyStore, expected: "mock" | "real"): { load: () => Promise<LoadResult> } {
   return {
     async load() {
       try {

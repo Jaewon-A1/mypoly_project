@@ -160,6 +160,10 @@ export async function overview() {
 }
 
 export type Draft = { id: number; state: DraftState; version: number; baseRevision: number; content: PolicyRows; stale: boolean; sourceStale: boolean };
+export type Structuring = {
+  status: string; provider: string; model: string; promptVersion: string; error: string | null; at: string;
+  rejected: { code: string; detail: string; quote?: string }[]; warnings: { code: string; detail: string; field?: string; quote?: string }[]; suspicious: string[];
+};
 export type SourceChange = { at: string; fields: string[]; invalid: string[]; held: boolean };
 export type ConditionReview = { conditionId: string; result: string; reason: string | null; reviewer: string; at: string; baseRevision: number };
 export type Detail = {
@@ -168,6 +172,8 @@ export type Detail = {
   original: Record<string, string> | null;
   reviews: ConditionReview[]; history: HistoryEntry[];
   regions: Record<string, string>; sourceChanges: SourceChange[];
+  /** 가장 최근의 구조화 작업. 없으면 사람이 만든 내용이다. */
+  structuring: Structuring | null;
 };
 
 export async function policyDetail(id: string): Promise<Detail | null> {
@@ -183,10 +189,16 @@ export async function policyDetail(id: string): Promise<Detail | null> {
     const reviews = draft ? await query<{ condition_id: string; result: string; reason: string | null; reviewer_role: string; reviewed_at: Date; base_revision: string }>(
       "select distinct on (condition_id) condition_id, result, reason, reviewer_role, reviewed_at, base_revision from mypoly.draft_condition_reviews where draft_id = $1 order by condition_id, id desc", [draft.id]) : [];
     const revision = Number(head.revision);
+    const [job] = await query<{ status: string; provider: string; model: string; prompt_version: string; error_code: string | null; started_at: Date; report: Pick<Structuring, "rejected" | "warnings" | "suspicious"> | null }>(
+      "select status, provider, model, prompt_version, error_code, started_at, report from mypoly.structuring_jobs where policy_id = $1 order by id desc limit 1", [id]);
     return {
       id, revision, current: head.current, source,
       draft: draft ? { id: Number(draft.id), state: draft.state, version: draft.draft_version, baseRevision: Number(draft.base_revision), content: draft.content, stale: Number(draft.base_revision) !== revision, sourceStale: draft.source_stale } : null,
       original: record?.raw ?? null,
+      structuring: job ? {
+        status: job.status, provider: job.provider, model: job.model, promptVersion: job.prompt_version, error: job.error_code, at: job.started_at.toISOString(),
+        rejected: job.report?.rejected ?? [], warnings: job.report?.warnings ?? [], suspicious: job.report?.suspicious ?? [],
+      } : null,
       reviews: reviews.map((r) => ({ conditionId: r.condition_id, result: r.result, reason: r.reason, reviewer: r.reviewer_role, at: r.reviewed_at.toISOString(), baseRevision: Number(r.base_revision) })),
       history: await history(query, id, 100),
       regions: Object.fromEntries((await query<{ code: string; name: string }>("select code, name from mypoly.regions order by code")).map((r) => [r.code, r.name])),

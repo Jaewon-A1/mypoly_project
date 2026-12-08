@@ -1,6 +1,7 @@
 "use client";
 // 근거 여러 개의 추가·수정·삭제. 원문에 그대로 있는지 바로 보여준다 (승인 때 서버가 다시 확인한다).
 import { useState } from "react";
+import { quotedIn } from "../../src/domain/text.ts";
 
 export type EvidenceItem = { sourceField: string; quote: string };
 
@@ -11,8 +12,8 @@ export function EvidenceEditor({ name, initial, original }: { name: string; init
   const status = (e: EvidenceItem) => {
     if (!e.quote.trim()) return ["off", "빈 근거는 저장하지 않아요"];
     if (!original) return ["warn", "! 원문을 확인할 수 없음"];
-    if ((original[e.sourceField] ?? "").includes(e.quote)) return ["ok", "✓ 그 원문 항목에 있음"];
-    return Object.values(original).some((v) => v.includes(e.quote)) ? ["warn", "! 다른 원문 항목에 있음"] : ["err", "✕ 원문에 없음"];
+    if (quotedIn(original[e.sourceField], e.quote)) return ["ok", "✓ 그 원문 항목에 있음"];
+    return Object.values(original).some((v) => quotedIn(v, e.quote)) ? ["warn", "! 다른 원문 항목에 있음"] : ["err", "✕ 원문에 없음"];
   };
   return (
     <fieldset>

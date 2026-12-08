@@ -114,4 +114,5 @@ npm run test:e2e:admin  # 검수 도구 업무 흐름 (캡처: screenshots/admin
 - [API 설계](specs/api-spec.md) · [AI 구조](specs/ai-architecture.md) · [보안 설계](specs/security-spec.md)
 - [UI/UX 명세](specs/ui-ux-spec.md) · [디자인 시스템](specs/design-system.md) · [사용자 흐름](specs/user-flow.md) · [와이어프레임](specs/wireframes.md)
 - [작업 목록](specs/tasks.md)
+- [AI 구조화 명세](specs/ai-structuring-spec.md) · [Phase A](specs/phase-a-plan.md)
 - [권한 원장](specs/rights-ledger-spec.md) · [정책 검수 시스템 설계](specs/review-system-spec.md) · [DB 검증 현황](docs/db-verification.md)

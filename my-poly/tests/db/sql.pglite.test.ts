@@ -21,9 +21,9 @@ const copy = (set: string) =>
    insert into mypoly.policies select * from p`;
 
 describe("Migration", () => {
-  test("26개 테이블(초기 20 + 개정 번호·초안·게시 기록·조건 검수·초안 이력·원문 변경), 전부 RLS, 뷰·함수·인덱스·트리거 생성", async () => {
-    expect(await count(db, "pg_tables where schemaname = 'mypoly'")).toBe(26);
-    expect(await count(db, "pg_tables where schemaname = 'mypoly' and tablename in ('policy_revisions', 'policy_drafts', 'publish_events', 'draft_condition_reviews', 'draft_events', 'source_changes')")).toBe(6);
+  test("28개 테이블(초기 20 + 개정 번호·초안·게시 기록·조건 검수·초안 이력·원문 변경·무관 항목·구조화 작업), 전부 RLS, 뷰·함수·인덱스·트리거 생성", async () => {
+    expect(await count(db, "pg_tables where schemaname = 'mypoly'")).toBe(28);
+    expect(await count(db, "pg_tables where schemaname = 'mypoly' and tablename in ('policy_revisions', 'policy_drafts', 'publish_events', 'draft_condition_reviews', 'draft_events', 'source_changes', 'source_harmless_fields', 'structuring_jobs')")).toBe(8);
     expect(await count(db, "pg_tables where schemaname = 'mypoly' and not rowsecurity")).toBe(0);
     expect(await count(db, "pg_views where schemaname = 'mypoly'")).toBe(6);
     expect(await count(db, "pg_indexes where schemaname = 'mypoly' and indexname in ('policies_publish_idx','policy_one_primary_category','policy_conditions_pkey')")).toBe(3);

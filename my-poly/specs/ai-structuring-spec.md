@@ -1,6 +1,6 @@
 # Specify·Plan: AI 정책 조건 구조화 파이프라인
 
-> 상태: **설계 초안 (D-97). 구현·API 호출·원문 수집은 하지 않는다.**
+> 상태: **Phase A 구현 (D-100): 가상 원문·Mock 제공자.** 실제 API 호출·원문 수집은 하지 않는다. 구현 범위와 인수 기준은 [phase-a-plan](phase-a-plan.md)
 > 최종 수정: 2026-12-08
 > 기준: [policy-processing-spec](policy-processing-spec.md)(L0~L4, VC-01~08), [review-system-spec](review-system-spec.md)(초안·게시), [data-source-fallback-spec](data-source-fallback-spec.md)(권한) / 평가: [evals/structuring](../evals/structuring/README.md)
 
@@ -54,6 +54,8 @@
     uncertainty: "none" | "ambiguous" | "conflicting" | "needs_external_notice";
   }>;
   period: { type: "fixed" | "always" | "closed" | "unknown"; start: string | null; end: string | null; earlyCloseQuote: string | null; quotes: Array<{ field: string; text: string }> };
+  benefit: Array<{ field: string; text: string }>;      // 지원 내용: 원문 인용만 (2026-12-08 추가)
+  applyMethod: Array<{ field: string; text: string }>;  // 신청 방법: 원문 인용만
   unmatchedSentences: Array<{ field: string; text: string }>;  // 조건 같은데 구조화하지 못한 문장
   suspicious: string[];                // 원문 속 지시문 등
 }
@@ -100,8 +102,8 @@
 ## 6. 초안 생성과 저장
 
 - `create_draft` 후 `submitted`. 진행 중인 초안이 있으면 만들지 않고 대기(사람의 작업을 덮지 않는다).
-- 지금의 `create_draft`는 공개본에 없는 조건의 수준을 **L2로 낮춘다.** L3를 기록하려면 자동 검증 결과를 받는 DB 함수가 필요하다 → **구현 전 Migration 설계 필요** (AS-1).
-- 후보를 만든 모델·프롬프트·스키마·규칙 버전을 남길 `processing_runs`(제안)가 필요하다. 지금 테이블에 없다.
+- 후보는 수집 역할 전용 `create_candidate_draft`로 만든다(L3 이하, AS-1 해결).
+- 모델·프롬프트·스키마·규칙 버전은 `structuring_jobs`에 남긴다.
 - 수집 계정에는 게시 역할을 주지 않는다.
 
 ## 7. 인젝션·환각·누락 대책

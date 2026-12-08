@@ -1,6 +1,6 @@
 # AI 구조화 평가 데이터셋 (설계)
 
-> 상태: 개발 세트 초안만 있다. **실행기와 평가 세트가 없고, 어떤 모델도 평가하지 않았다.** 명세: [ai-structuring-spec](../../specs/ai-structuring-spec.md)
+> 상태: 개발 세트 8건과 실행기(`npm run eval:structuring`)가 있다. **평가한 것은 규칙 추출기(Mock)뿐이며 AI 모델은 평가하지 않았다.** 검증·독립 평가 세트는 **없다**(작성·검증 미완료). 결과: [mock-report](mock-report.md) / 명세: [ai-structuring-spec](../../specs/ai-structuring-spec.md)
 
 ## 원문을 만드는 방법
 

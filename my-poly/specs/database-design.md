@@ -281,6 +281,7 @@ erDiagram
 |---|---|
 | 2026-12-07 | 초안 작성 |
 | 2026-12-08 | 개정 번호 Migration (D-86), 검수 방식 변경 (D-87) |
+| 2026-12-08 | 원문 변경 기본 보류(`source_harmless_fields`), 구조화 작업(`structuring_jobs`)·후보 초안 함수 |
 | 2026-12-08 | 원문 버전·변경 감지(`source_changes`), 구조 변경 재평가 |
 | 2026-12-08 | 검수 기록 Migration: `draft_condition_reviews`·`draft_events`, `review_condition`, 검증 수준 강제 |
 | 2026-12-08 | 게시 승인 Migration: `policy_drafts`·`publish_events`, `withdrawn`, 검수 역할 3종 (D-92·93) |

@@ -1,5 +1,6 @@
 // 비교 화면의 조각: 원문(근거 강조), 조건 트리, 공개본과 초안의 차이.
 import type { ReactElement, ReactNode } from "react";
+import { quotedIn } from "../../../../src/domain/text.ts";
 import type { ConditionRow, PolicyRows } from "../../../../src/server/repositories/rows.ts";
 import { CONSTRAINT, GROUP, KIND } from "../../labels.ts";
 import { LevelBadge, valueText } from "../../ui.tsx";
@@ -69,7 +70,7 @@ export function Conditions({ content, policyId, regions, original, tools }: Tree
         {c.original_text && <div>{c.original_text}</div>}
         {quotes.length === 0 ? <div><span className="b warn">! 원문 근거 없음</span></div> : quotes.map((e) => {
           // DB의 원문 변경 감지와 같이 근거가 가리키는 항목에서 찾는다.
-          const found = Boolean(original?.[e.source_field]?.includes(e.quote));
+          const found = quotedIn(original?.[e.source_field], e.quote);
           return (
             <div key={e.position}>근거: {found ? <a href={`#${anchor(e.quote)}`}>[{e.source_field}] {e.quote}</a> : <>[{e.source_field}] {e.quote} <span className="b err">✕ 원문에 없음</span></>}</div>
           );

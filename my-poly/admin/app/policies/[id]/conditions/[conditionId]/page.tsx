@@ -1,5 +1,6 @@
 // AD-04 개별 조건 검수와 수정. 승인은 근거와 원문 대조 확인이 있어야 한다.
 import { notFound } from "next/navigation";
+import { quotedIn } from "../../../../../../src/domain/text.ts";
 import { policyDetail } from "../../../../../server/repository.ts";
 import { ActionForm } from "../../../../ActionForm.tsx";
 import { ConditionValue } from "../../../../ConditionValue.tsx";
@@ -17,7 +18,7 @@ export default async function Condition({ params }: { params: Promise<{ id: stri
   if (!detail || !shown || !condition) notFound();
   const { draft } = detail;
   const evidence = shown.evidence.filter((e) => e.node_id === condition.node_id).sort((a, b) => a.position - b.position);
-  const found = Boolean(evidence.length && evidence.every((e) => detail.original?.[e.source_field]?.includes(e.quote)));
+  const found = Boolean(evidence.length && evidence.every((e) => quotedIn(detail.original?.[e.source_field], e.quote)));
   const review = detail.reviews.find((r) => r.conditionId === condition.condition_id);
   const ref = draft && { draftId: draft.id, version: draft.version };
   const key = draft ? `${draft.id}-${draft.version}` : "none";
