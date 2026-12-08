@@ -20,7 +20,7 @@ Thumbs.db
 node_modules/
 
 # Next.js / TypeScript 빌드 산출물
-/.next/
+.next/
 /out/
 /build/
 *.tsbuildinfo
@@ -29,6 +29,7 @@ next-env.d.ts
 # 테스트 결과
 /coverage/
 /test-results/
+/verify-logs/
 /playwright-report/
 /blob-report/
 # 개발 검증용 화면 캡처 (npm run screenshots로 다시 만든다)

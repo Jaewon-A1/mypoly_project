@@ -53,6 +53,15 @@ npm run verify          # 타입·테스트·PGlite·린트·빌드·E2E·의존
 npm run build && npm run screenshots   # 360·768·1280 화면 캡처 → screenshots/
 ```
 
+### 검수 앱 골격 (내부 전용)
+
+```bash
+npm run dev:admin      # http://127.0.0.1:3300  (localhost 주소는 거절)
+npm run build && npm run build:admin && npm run check:separation
+```
+
+로그인·DB 접속·수정·게시 기능이 없는 골격입니다. 배포하지 않습니다.
+
 ### 로컬 DB 보안 (처음 한 번)
 
 로컬 Supabase의 비밀번호는 **공개된 기본값**입니다. 가상 데이터만 넣습니다. 스크립트는 localhost 전용 Docker 네트워크를 지정하지만, Docker Desktop(Windows)에서는 포트가 모든 주소에 열리는 것을 확인했습니다. 그래서 **관리자 PowerShell**에서 차단 규칙을 한 번 추가해야 합니다. 내용을 읽고 직접 실행하세요.
@@ -103,4 +112,4 @@ npm run test:e2e:db     # DB 모드 브라우저 테스트 (DB를 중간에 멈�
 - [API 설계](specs/api-spec.md) · [AI 구조](specs/ai-architecture.md) · [보안 설계](specs/security-spec.md)
 - [UI/UX 명세](specs/ui-ux-spec.md) · [디자인 시스템](specs/design-system.md) · [사용자 흐름](specs/user-flow.md) · [와이어프레임](specs/wireframes.md)
 - [작업 목록](specs/tasks.md)
-- [정책 검수 시스템 설계](specs/review-system-spec.md) · [DB 검증 현황](docs/db-verification.md)
+- [권한 원장](specs/rights-ledger-spec.md) · [정책 검수 시스템 설계](specs/review-system-spec.md) · [DB 검증 현황](docs/db-verification.md)

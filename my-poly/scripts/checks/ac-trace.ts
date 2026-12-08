@@ -15,7 +15,8 @@ const groups: [string, string[]][] = [
 ];
 
 for (const [name, ids] of groups) {
-  const covered = ids.filter((id) => new RegExp(`${id}(?!\\d)`).test(tests));
+  // 앞에 글자가 붙은 다른 체계(검수 도구의 RAC·RT)는 세지 않는다.
+  const covered = ids.filter((id) => new RegExp(`(?<![A-Z])${id}(?!\\d)`).test(tests));
   const missing = ids.filter((id) => !covered.includes(id));
   console.log(`${name}: 테스트에 연결 ${covered.length} / 전체 ${ids.length}`);
   console.log(`  연결 없음: ${missing.join(", ") || "-"}`);

@@ -1,5 +1,6 @@
 // 실제 DB 모드 브라우저 검증. `npm run db:start` 뒤 `npm run test:e2e:db`. 로컬 DB를 초기화한다.
 import { defineConfig, devices } from "@playwright/test";
+import { e2eWorkers } from "./scripts/e2e-workers.ts";
 import { readerUrl } from "./scripts/db/local.ts";
 
 const port = 3102;
@@ -16,7 +17,7 @@ export default defineConfig({
   testDir: "tests",
   forbidOnly: true,
   retries: 0,
-  workers: 4,
+  workers: e2eWorkers(),
   reporter: [["list"]],
   use: { baseURL: `http://127.0.0.1:${port}` },
   projects: [

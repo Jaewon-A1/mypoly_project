@@ -75,6 +75,7 @@
 | `specs/` | SDD 명세 문서 |
 | `docs/` | 의사결정 기록, 참고 자료 등 보조 문서 |
 | `src/` | 서비스 소스 코드 |
+| `admin/` | 로컬 전용 검수 앱 (골격만, 배포하지 않음) |
 | `data/` | 정책 데이터 (저장소의 이 폴더에는 개인정보 파일을 두지 않는다) |
 | `tests/` | 테스트 코드 |
 | `evals/` | AI 기능 평가 기준과 가상 데이터 |
@@ -94,6 +95,7 @@ node scripts/db/seed.ts  # supabase/seed.sql 다시 만들기
 npm run test:db        # PGlite로 SQL 실제 실행 (Supabase 검증 아님, docs/db-verification.md)
 npm run db:start       # 로컬 Supabase 시작 (노출 검사 포함. npx supabase start를 직접 쓰지 않음). 종료 db:stop
 npm run dev:db         # DB 모드 개발 서버
+npm run dev:admin      # 검수 앱 골격 (127.0.0.1:3300). 공개 서비스와 분리, src/에서 admin/을 가져오지 않음
 npm run test:supabase  # 로컬 Supabase 검증 (로컬 DB를 초기화함)
 npm run test:e2e:db    # DB 모드 브라우저 검증 (로컬 DB를 초기화함)
 ```

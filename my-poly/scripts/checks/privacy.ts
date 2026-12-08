@@ -6,7 +6,7 @@ const problems: string[] = [];
 const files = projectFiles();
 for (const { path, content } of files) {
   for (const kind of findPersonalData(content)) problems.push(`${path}: ${kind}`);
-  if (!path.startsWith("src/")) continue;
+  if (!path.startsWith("src/") && !path.startsWith("admin/")) continue;
   // 입력값은 탭 메모리에만 둔다 (D-58). 주석의 언급도 걸리므로 코드에는 이 이름을 쓰지 않는다.
   const storage = /\b(localStorage|sessionStorage|indexedDB)\b|document\.cookie/.exec(content);
   if (storage) problems.push(`${path}: 브라우저 저장소 사용 (${storage[0]})`);

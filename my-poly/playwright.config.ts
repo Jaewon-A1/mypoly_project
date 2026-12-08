@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { e2eWorkers } from "./scripts/e2e-workers.ts";
 
 const port = 3100;
 /** 설정을 주지 않은 서버. 공개 환경의 기본값(상담 꺼짐)을 확인한다. */
@@ -8,8 +9,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   forbidOnly: true,
   retries: 0,
-  // 워커가 많으면 이 PC에서 일부 테스트가 제한 시간에 가까워져 간헐 실패한다.
-  workers: 4,
+  workers: e2eWorkers(),
   reporter: [["list"]],
   use: { baseURL: `http://127.0.0.1:${port}` },
   projects: [
