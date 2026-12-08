@@ -3,6 +3,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { GATE_HEADER, GATE_SECRET_ENV, rejectReason } from "./guard.ts";
 
 export function proxy(request: NextRequest) {
-  const status = rejectReason(request.method, request.headers.get("host"), request.headers.get(GATE_HEADER), process.env[GATE_SECRET_ENV]);
+  const status = rejectReason(request.method, request.headers.get("host"), request.headers.get(GATE_HEADER), process.env[GATE_SECRET_ENV], request.nextUrl.pathname);
   return status ? new NextResponse(null, { status }) : NextResponse.next();
 }

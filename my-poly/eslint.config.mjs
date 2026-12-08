@@ -19,4 +19,6 @@ export default tseslint.config(
       "no-console": "error",
     },
   },
+  // 검수 앱은 저장하지 않은 입력을 브라우저가 알리도록 일반 링크를 쓴다.
+  { files: ["admin/**/*.{ts,tsx}"], rules: { "@next/next/no-html-link-for-pages": "off" } },
 );

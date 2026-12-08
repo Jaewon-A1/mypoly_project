@@ -250,7 +250,9 @@ describe("KI-58 게시 승인의 동시 실행", () => {
     const rev = Number((await owner.query("select mypoly.lock_policy($1) as r", [policyId])).rows[0].r);
     const draft = Number((await client.query("select mypoly.create_draft($1, $2, $3, 'editor-test') as d", [policyId, rev, JSON.stringify(content)])).rows[0].d);
     await client.query("select mypoly.submit_draft($1, 1)", [draft]);
-    await client.query("select mypoly.review_draft($1, 1, true, 'reviewer-test')", [draft]);
+    const n = (await owner.query(`select count(*)::int as n from mypoly.policy_drafts d, jsonb_array_elements(d.content -> 'conditions') c
+      where d.id = $1 and c ->> 'node_type' = 'condition' and (c ->> 'verification_level')::int < 4`, [draft])).rows[0].n;
+    await client.query("select mypoly.review_draft($1, 1, true, $2, false, null, 'reviewer-test')", [draft, n]);
     return { draft, rev, content };
   }
   const apply = (c: pg.Client, d: { draft: number; rev: number }) => c.query("select mypoly.apply_draft($1, 1, $2, 'publisher-test')", [d.draft, d.rev]);

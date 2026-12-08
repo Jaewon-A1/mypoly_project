@@ -76,8 +76,9 @@ describe("로그인과 세션", () => {
     const cookie = setCookies(ok).find((c) => c.startsWith(`${SESSION_COOKIE}=`))!;
     for (const attribute of ["HttpOnly", "Secure", "SameSite=Strict", "Path=/"]) expect(cookie).toContain(attribute);
     expect((await home(value(ok, SESSION_COOKIE))).body).toBe("PASSED");
-    // 로그인해도 쓰기 경로는 없다.
-    expect((await post("/api/x", {}, value(ok, SESSION_COOKIE))).status).toBe(405);
+    // 로그인해도 /api/ 밖의 쓰기 경로는 없고, /api/ 는 CSRF 토큰이 있어야 한다.
+    expect((await post("/policies", {}, value(ok, SESSION_COOKIE))).status).toBe(405);
+    expect((await post("/api/x", {}, value(ok, SESSION_COOKIE))).status).toBe(403);
   });
 
   test("RAC-10-2 유휴 30분, 전체 8시간이면 만료한다", async () => {
@@ -131,6 +132,25 @@ describe("위조 요청과 반복 시도", () => {
     expect((await login()).status).toBe(429);
     clock += LOCK_MS + 1;
     expect((await login()).status).toBe(303);
+  });
+});
+
+describe("RAC-01 쓰기 API의 관문", () => {
+  const call = async (cookie: string, token: string, headers: Record<string, string> = {}, body = "{}") =>
+    send("/api/action", { method: "POST", body, headers: { origin, cookie, "content-type": "application/json", "content-length": String(Buffer.byteLength(body)), "x-csrf-token": token, ...headers } });
+
+  test("RAC-01-1 RAC-01-2 세션·Origin·CSRF·형식·크기를 모두 통과해야 넘어간다", async () => {
+    const cookie = await signedIn();
+    const token = /name="csrf" value="([^"]+)"/.exec((await send("/logout", { headers: { cookie } })).body)![1]!;
+    expect((await call(cookie, token)).body).toBe("PASSED");
+    expect((await call("", token)).status).toBe(401);
+    expect((await call(cookie, "wrong")).status).toBe(403);
+    expect((await call(cookie, token, { origin: "http://evil.example" })).status).toBe(403);
+    expect((await call(cookie, token, { "content-type": "text/plain" })).status).toBe(413);
+    expect((await call(cookie, token, {}, JSON.stringify({ a: "x".repeat(70_000) }))).status).toBe(413);
+    // 세션이 만료된 뒤의 저장은 401이다.
+    clock += IDLE_MS + 1;
+    expect((await call(cookie, token)).status).toBe(401);
   });
 });
 

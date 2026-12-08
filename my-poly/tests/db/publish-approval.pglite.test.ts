@@ -26,7 +26,10 @@ const publicTitle = async (id: string) => (await rows<{ t: string }>(db, `select
 const create = async (id: string, title: string) =>
   Number(await as("mypoly_editor", "select mypoly.create_draft($1, $2, $3, 'editor-test') as v", [id, await revision(id), JSON.stringify(await draftContent(db, id, title))]));
 const submit = (draft: number, version = 1) => as("mypoly_editor", "select mypoly.submit_draft($1, $2) as v", [draft, version]);
-const review = (draft: number, version = 1) => as("mypoly_reviewer", "select mypoly.review_draft($1, $2, true, 'reviewer-test') as v", [draft, version]);
+const unconfirmed = async (draft: number) => Number((await rows<{ n: number }>(db, `select count(*)::int as n from mypoly.policy_drafts d, jsonb_array_elements(d.content -> 'conditions') c
+  where d.id = ${draft} and c ->> 'node_type' = 'condition' and (c ->> 'verification_level')::int < 4`))[0]!.n);
+const review = async (draft: number, version = 1) =>
+  as("mypoly_reviewer", "select mypoly.review_draft($1, $2, true, $3, false, null, 'reviewer-test') as v", [draft, version, await unconfirmed(draft)]);
 const apply = (draft: number, version: number, rev: number, role = "mypoly_publisher") =>
   as(role, "select mypoly.apply_draft($1, $2, $3, 'publisher-test') as v", [draft, version, rev]);
 async function reviewed(id: string, title: string) {
@@ -66,7 +69,7 @@ describe("직접 게시와 직접 수정 차단", () => {
     const draft = await create("M02", "[가상] 수정안");
     await submit(draft);
     const rev = await revision("M02");
-    expect(await code(as("mypoly_editor", "select mypoly.review_draft($1, 1, true, 'x') as v", [draft]))).toBe("42501");
+    expect(await code(as("mypoly_editor", "select mypoly.review_draft($1, 1, true, 0, false, null, 'x') as v", [draft]))).toBe("42501");
     for (const role of ["mypoly_editor", "mypoly_reviewer", "mypoly_ingest", "mypoly_reader"]) {
       expect(await code(apply(draft, 1, rev, role)), role).toBe("42501");
     }
@@ -137,7 +140,7 @@ describe("초안 → 검수 → 게시 승인", () => {
     expect(await state(NEW_POLICY)).toBe("held");
   });
 
-  test("RAC-04-3 승인 경로에서도 L4 아닌 조건이 있는 complete는 거절한다", async () => {
+  test("RAC-04-3 초안에 complete와 낮은 수준을 써 넣어도 확정으로 게시되지 않는다", async () => {
     const content = await draftContent(db, "M02", "[가상] 확정 시도");
     content.policy.eligibility_completeness = "complete";
     content.policy.review_status = "done";
@@ -145,9 +148,9 @@ describe("초안 → 검수 → 게시 승인", () => {
     const draft = Number(await as("mypoly_editor", "select mypoly.create_draft('M02', $1, $2, 'editor-test') as v", [await revision("M02"), JSON.stringify(content)]));
     await submit(draft);
     await review(draft);
-    const before = await publicTitle("M02");
-    expect(await code(apply(draft, 1, await revision("M02")))).toBe("P0001");
-    expect(await publicTitle("M02")).toBe(before);
+    await apply(draft, 1, await revision("M02"));
+    // 편집자가 적은 수준과 완전성은 버려진다. L4 아닌 조건이 있는 정책은 확정이 아니다.
+    expect(await count(db, "mypoly.policies p where p.id = 'M02' and p.eligibility_completeness = 'complete' and exists (select 1 from mypoly.policy_conditions c where c.policy_id = p.id and c.node_type = 'condition' and c.verification_level < 4)")).toBe(0);
   });
 
   test("다른 정책의 행을 담은 초안은 거절한다", async () => {

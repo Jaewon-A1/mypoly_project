@@ -281,6 +281,7 @@ erDiagram
 |---|---|
 | 2026-12-07 | 초안 작성 |
 | 2026-12-08 | 개정 번호 Migration (D-86), 검수 방식 변경 (D-87) |
+| 2026-12-08 | 검수 기록 Migration: `draft_condition_reviews`·`draft_events`, `review_condition`, 검증 수준 강제 |
 | 2026-12-08 | 게시 승인 Migration: `policy_drafts`·`publish_events`, `withdrawn`, 검수 역할 3종 (D-92·93) |
 | 2026-12-07 | 8절 Phase 5-1 구현 기준 (D-78) |
 | 2026-12-07 | PGlite 실행 검증 반영: 공개 조건, 쓰기 역할 제한, 이력 보존 (D-79~81) |

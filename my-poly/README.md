@@ -61,7 +61,7 @@ npm run dev:admin      # http://127.0.0.1:3300  (localhost 주소는 거절)
 npm run build && npm run build:admin && npm run check:separation
 ```
 
-로그인만 있고 DB 접속·수정·게시 기능은 없습니다. 배포하지 않습니다. 비밀번호 검증값은 `%LOCALAPPDATA%\MyPoly\admin\`에 저장되며, 잊었으면 설정 명령을 다시 실행합니다. 쿠키가 섞이지 않게 공개 앱은 `localhost` 주소로 여세요.
+가상 데이터의 검수·게시를 로컬 DB로 해 볼 수 있습니다. 사용법은 [검수 도구 안내](docs/admin-guide.md). 배포하지 않습니다. 비밀번호 검증값은 `%LOCALAPPDATA%\MyPoly\admin\`에 저장되며, 잊었으면 설정 명령을 다시 실행합니다. 쿠키가 섞이지 않게 공개 앱은 `localhost` 주소로 여세요.
 
 ### 로컬 DB 보안 (처음 한 번)
 
@@ -94,6 +94,7 @@ npm run db:stop         # 종료. 데이터는 Docker 볼륨에 남고 컨테이
 ```bash
 npm run test:supabase   # SQL·권한·로그·동시성·백업 복구
 npm run test:e2e:db     # DB 모드 브라우저 테스트 (DB를 중간에 멈췄다 켬)
+npm run test:e2e:admin  # 검수 도구 업무 흐름 (캡처: screenshots/admin/)
 ```
 
 ## 문서

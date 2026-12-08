@@ -27,6 +27,7 @@
     "db:check": "node scripts/db/local.ts check",
     "test:e2e": "playwright test",
     "test:e2e:db": "node scripts/db/test-e2e.ts",
+    "test:e2e:admin": "node scripts/db/test-admin.ts",
     "screenshots": "playwright test -c playwright.screens.config.ts",
     "check:secrets": "node scripts/checks/secrets.ts",
     "check:privacy": "node scripts/checks/privacy.ts",

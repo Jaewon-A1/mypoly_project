@@ -64,7 +64,8 @@ const password = randomBytes(18).toString("base64url");
 const authFile = join(dir, "auth.json");
 try {
   await setPassword(authFile, password);
-  const env = { ...process.env, MYPOLY_ADMIN_AUTH_FILE: authFile };
+  // 개발용 DB를 건드리지 않도록 닿지 않는 주소를 준다. 로그인과 분리만 확인한다.
+  const env = { ...process.env, MYPOLY_ADMIN_AUTH_FILE: authFile, REVIEW_DATABASE_URL: "postgresql://nobody@127.0.0.1:1/none" };
 
   await withServer([join(ROOT, "scripts/admin.ts"), "start", "-p", String(PORT)], env, 303, async () => {
     expect("다른 Host", await status("evil.example"), 403);
@@ -81,7 +82,7 @@ try {
       await page.getByLabel("비밀번호").fill(password);
       await page.getByRole("button", { name: "로그인" }).click();
       await page.waitForURL(`${origin}/`);
-      expect("로그인 뒤 화면", await page.getByRole("heading", { name: "MyPoly 검수 도구 골격" }).count(), 1);
+      expect("로그인 뒤 화면", await page.getByText("MyPoly 검수 도구", { exact: true }).count(), 1);
       await page.getByRole("link", { name: "로그아웃" }).click();
       await page.getByRole("button", { name: "로그아웃" }).click();
       await page.waitForURL(`${origin}/login`);

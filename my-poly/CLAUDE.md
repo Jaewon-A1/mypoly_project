@@ -75,7 +75,7 @@
 | `specs/` | SDD 명세 문서 |
 | `docs/` | 의사결정 기록, 참고 자료 등 보조 문서 |
 | `src/` | 서비스 소스 코드 |
-| `admin/` | 로컬 전용 검수 앱 (로그인만, 배포하지 않음) |
+| `admin/` | 로컬 전용 검수 앱 (가상 데이터, 배포하지 않음). 사용법 `docs/admin-guide.md` |
 | `data/` | 정책 데이터 (저장소의 이 폴더에는 개인정보 파일을 두지 않는다) |
 | `tests/` | 테스트 코드 |
 | `evals/` | AI 기능 평가 기준과 가상 데이터 |
@@ -98,6 +98,7 @@ npm run dev:db         # DB 모드 개발 서버
 npm run dev:admin      # 검수 앱 (127.0.0.1:3300, 로그인 필요. 먼저 admin:set-password). 공개 서비스와 분리, src/에서 admin/을 가져오지 않음
 npm run test:supabase  # 로컬 Supabase 검증 (로컬 DB를 초기화함)
 npm run test:e2e:db    # DB 모드 브라우저 검증 (로컬 DB를 초기화함)
+npm run test:e2e:admin # 검수 도구 업무 흐름 (로컬 DB를 초기화함)
 ```
 
 ## 보안
@@ -107,4 +108,4 @@ npm run test:e2e:db    # DB 모드 브라우저 검증 (로컬 DB를 초기화�
 
 ## 현재 상태
 
-Implement 단계. Phase 5-1(DB) 핵심 구현 완료. 로컬 검수 앱(`specs/review-system-spec.md`)은 DB 게시 승인과 로그인까지 구현. 검수 화면은 디자인 승인 전. AI 상담은 서버에서 기본 꺼짐이며 KI-34와 전문가 검토 전에는 공개하지 않는다. 실제 데이터·외부 DB·실제 AI는 승인 전이다. 최신 상태는 `docs/progress.md`를 따른다.
+Implement 단계. Phase 5-1(DB) 핵심 구현 완료. 로컬 검수 앱(`specs/review-system-spec.md`)의 검수 시스템을 구현(가상 데이터), 사용자 검토 대기. AI 상담은 서버에서 기본 꺼짐이며 KI-34와 전문가 검토 전에는 공개하지 않는다. 실제 데이터·외부 DB·실제 AI는 승인 전이다. 최신 상태는 `docs/progress.md`를 따른다.

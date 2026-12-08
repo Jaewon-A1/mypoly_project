@@ -10,6 +10,7 @@ export const ABSOLUTE_MS = 8 * 60 * 60_000;
 export const MAX_FAILURES = 5;
 export const LOCK_MS = 15 * 60_000;
 const BODY_LIMIT = 4096;
+export const API_BODY_LIMIT = 64 * 1024;
 
 type Session = { csrf: string; created: number; seen: number };
 export type GateOptions = {
@@ -111,7 +112,12 @@ export function createGate({ port, verify, audit, now = Date.now }: GateOptions)
     send(response, 303, "", { Location: "/", "Set-Cookie": [cookie(SESSION_COOKIE, id), cookie(LOGIN_COOKIE, "", 0)] });
   }
 
-  /** 응답을 끝냈으면 true, 로그인한 읽기 요청이라 Next.js로 넘길 것이면 false. */
+  const sameOrigin = (request: IncomingMessage) => {
+    const site = request.headers["sec-fetch-site"];
+    return request.headers.origin === `http://${host}` && (site === undefined || site === "same-origin");
+  };
+
+  /** 응답을 끝냈으면 true, 로그인한 요청이라 Next.js로 넘길 것이면 false. */
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<boolean> {
     // DNS 재바인딩: 다른 이름으로 들어온 요청은 로그인 화면도 주지 않는다.
     if (request.headers.host !== host) return send(response, 403), true;
@@ -120,11 +126,23 @@ export function createGate({ port, verify, audit, now = Date.now }: GateOptions)
     const current = session(request);
 
     if (!read) {
-      if (request.method !== "POST" || (path !== "/login" && path !== "/logout")) return send(response, current ? 405 : 401), true;
-      const site = request.headers["sec-fetch-site"];
-      if (request.headers.origin !== `http://${host}` || (site !== undefined && site !== "same-origin")) {
+      const api = path.startsWith("/api/");
+      if (request.method !== "POST" || (!api && path !== "/login" && path !== "/logout")) return send(response, current ? 405 : 401), true;
+      if (!sameOrigin(request)) {
         audit("rejected_origin");
         return send(response, 403), true;
+      }
+      if (api) {
+        if (!current) return send(response, 401), true;
+        const token = request.headers["x-csrf-token"];
+        if (typeof token !== "string" || !same(token, current.csrf)) {
+          audit("rejected_csrf");
+          return send(response, 403), true;
+        }
+        // 크기를 미리 알 수 없는 본문은 받지 않는다.
+        const length = Number(request.headers["content-length"]);
+        if (!request.headers["content-type"]?.startsWith("application/json") || !(length >= 0 && length <= API_BODY_LIMIT)) return send(response, 413), true;
+        return false;
       }
       if (path === "/login") return await login(request, response), true;
       if (!current) return send(response, 401), true;

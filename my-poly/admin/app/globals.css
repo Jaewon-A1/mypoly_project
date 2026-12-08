@@ -1,0 +1,48 @@
+/* 승인된 시안(docs/design/admin-review.html)의 값. 업무 도구라 장식을 두지 않는다. */
+:root{--bg:#FCF8F3;--surface:#fff;--text:#242333;--muted:#5C5A70;--primary:#7161CF;--strong:#5A4BB5;--secondary:#EAE5FA;--warm:#F8E4D5;--border:#EFE6DC;--input:#8A8494}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Pretendard,'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--text);color:#fff;padding:10px 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header strong{font-size:17px}
+header a{color:#fff;margin-left:auto}
+.notice{background:var(--warm);color:#7D421F;padding:6px 20px;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:8px 20px;border-bottom:1px solid var(--border);background:var(--surface)}
+nav a{padding:6px 12px;border-radius:8px;color:var(--strong);text-decoration:none}
+nav a:hover{background:var(--secondary)}
+main{padding:20px;max-width:1240px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;margin:0 0 8px} h3{font-size:15px;margin:12px 0 4px}
+p.sub{margin:0 0 16px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;min-width:0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.grid a.card{text-decoration:none;color:var(--text)}
+.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.num{display:block;font-size:28px;font-weight:800}
+.scroll{overflow-x:auto}
+.original{max-height:70vh;overflow:auto;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+td.nowrap{white-space:nowrap}
+.b{display:inline-block;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:600}
+.ok{background:#E6F4EC;color:#1B6E45}.warn{background:#FFF2DB;color:#8A5300}.info{background:#E8F1FC;color:#1F5FA8}.off{background:#EFEEF4;color:#55546A}.err{background:#FDECEA;color:#B3261E}
+button,select,input,textarea,.button{font:inherit;border-radius:10px;border:1px solid var(--input);padding:7px 12px;background:var(--surface);color:var(--text)}
+button{cursor:pointer}
+.button{display:inline-block;text-decoration:none}
+button.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+button.danger{border-color:#B3261E;color:#B3261E}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row label{margin:0}
+mark{background:#FFF2DB;color:inherit;border-bottom:2px solid #8A5300}
+.cond{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px}
+.group{border-left:3px solid var(--secondary);padding-left:12px}
+dt{color:var(--muted);font-size:13px} dd{margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea{display:block;width:100%;margin-top:2px;color:var(--text)}
+label.check{color:var(--text);font-size:14px;display:flex;gap:6px;align-items:flex-start}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+code{font-size:13px;background:#F4F1EC;padding:1px 4px;border-radius:4px}
+.alert{border-color:#B3261E}
+a{color:var(--strong)}
+:focus-visible{outline:3px solid var(--strong);outline-offset:2px}

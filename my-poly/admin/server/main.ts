@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import next from "next";
 import { auditTo, credentialPath, readRecord, verifyPassword } from "./credentials.ts";
 import { createGate } from "./gate.ts";
-import { GATE_HEADER, GATE_SECRET_ENV } from "../guard.ts";
+import { CSRF_HEADER, GATE_HEADER, GATE_SECRET_ENV } from "../guard.ts";
 
 export async function startAdmin(mode: "dev" | "start", port: number): Promise<void> {
   const file = credentialPath();
@@ -27,6 +27,8 @@ export async function startAdmin(mode: "dev" | "start", port: number): Promise<v
     void (async () => {
       if (await gate.handle(request, response)) return;
       request.headers[GATE_HEADER] = secret;
+      // 화면이 쓰기 요청에 실을 토큰. 밖에서 온 같은 이름의 헤더는 덮어쓴다.
+      request.headers[CSRF_HEADER] = gate.session(request)!.csrf;
       await handle(request, response);
     })().catch(() => {
       // 오류 내용에는 값이 있을 수 있어 남기지 않는다.

@@ -110,6 +110,12 @@ const byPosition = (a: { position: number }, b: { position: number }) => a.posit
 
 /** 행 → 표준 구조. 스키마를 통과하지 못하면 null (조용히 고쳐 쓰지 않는다). */
 export function fromRows(rows: PolicyRows): Policy | null {
+  const parsed = parseRows(rows);
+  return parsed.success ? parsed.data : null;
+}
+
+/** 행을 표준 스키마로 검사한다. 검수 도구가 어느 항목이 틀렸는지 알려 줄 때 쓴다. */
+export function parseRows(rows: PolicyRows) {
   const r = rows.policy;
   const build = (row: ConditionRow): ConditionNode => {
     if (row.node_type !== "condition") {
@@ -130,7 +136,7 @@ export function fromRows(rows: PolicyRows): Policy | null {
     rows.conditions.filter((c) => c.role === role && c.parent_node_id === null).sort(byPosition).map(build);
   const categories = [...rows.categories].sort(byPosition);
 
-  const parsed = policySchema.safeParse({
+  return policySchema.safeParse({
     id: r.id, isMock: r.data_origin === "mock", type: r.type, title: r.title, summary: r.summary,
     benefitText: r.benefit_text, categoryPrimary: categories.find((c) => c.is_primary)?.category_code,
     categoriesSecondary: categories.filter((c) => !c.is_primary).map((c) => c.category_code),
@@ -152,7 +158,6 @@ export function fromRows(rows: PolicyRows): Policy | null {
     },
     review: { status: r.review_status, reviewedAt: r.reviewed_at, reviewerRoleId: r.reviewer_role_id, reason: r.review_reason },
   });
-  return parsed.success ? parsed.data : null;
 }
 
 export function sourceRows(source: Source): { source: SourceRow; permissions: PermissionRow[] } {
