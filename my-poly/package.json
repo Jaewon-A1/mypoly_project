@@ -7,7 +7,7 @@
     "node": ">=26.0.0"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 127.0.0.1",
     "dev:internal": "node scripts/dev-internal.ts",
     "dev:db": "node scripts/db/dev.ts",
     "dev:admin": "node scripts/admin.ts dev",
@@ -15,7 +15,7 @@
     "admin:set-password": "node admin/server/set-password.ts",
     "build": "next build",
     "build:admin": "next build admin",
-    "start": "next start",
+    "start": "next start -H 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run --exclude \"tests/integration/**\" --exclude \"tests/e2e/**\" --exclude \"**/*.pglite.test.ts\" --exclude \"**/*.supabase.test.ts\"",
@@ -25,6 +25,8 @@
     "db:start": "node scripts/db/local.ts start",
     "db:stop": "node scripts/db/local.ts stop",
     "db:check": "node scripts/db/local.ts check",
+    "db:reset-dev": "node scripts/db/reset-dev.ts",
+    "demo:source-change": "node scripts/db/demo-source-change.ts",
     "test:e2e": "playwright test",
     "test:e2e:db": "node scripts/db/test-e2e.ts",
     "test:e2e:admin": "node scripts/db/test-admin.ts",

@@ -5,6 +5,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createMockAdapters, createMockRegistry } from "../../data/mock/index.ts";
 import { READER, readerUrl } from "../../scripts/db/local.ts";
+import { target, TEST_WORKDIR } from "../../scripts/db/target.ts";
 import { createDbRepository } from "../../src/server/repositories/db.ts";
 import { createMockRepository } from "../../src/server/repositories/mock.ts";
 import { createPgStore, createPool } from "../../src/server/repositories/pg.ts";
@@ -28,7 +29,7 @@ const UNAVAILABLE = { status: "unavailable", policies: [] };
 beforeAll(async () => {
   await admin.connect();
   DIRECT = await readerUrl();
-  POOLER = DIRECT.replace(`${LOGIN}:`, `${LOGIN}.pooler-dev:`).replace(":54322/", ":54329/");
+  POOLER = DIRECT.replace(`${LOGIN}:`, `${LOGIN}.pooler-dev:`).replace(`:${target.dbPort}/`, `:${target.poolerPort}/`);
 });
 afterAll(async () => {
   await Promise.all(pools.map((p) => p.end()));
@@ -50,7 +51,7 @@ test("S-4: anon·authenticated·service_role은 mypoly에 아무 권한이 없�
 });
 
 test("S-5·S-6: Data API는 anon·authenticated·service_role로도 mypoly를 내주지 않는다", async () => {
-  const status = JSON.parse(execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) as Record<string, string>;
+  const status = JSON.parse(execSync(`npx supabase status -o json --workdir ${TEST_WORKDIR}`, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) as Record<string, string>;
   // Auth를 쓰지 않으므로 로그인 사용자 토큰은 로컬 서명 비밀로 만든다.
   const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const body = `${part({ alg: "HS256", typ: "JWT" })}.${part({ role: "authenticated", sub: randomUUID(), exp: Math.floor(Date.now() / 1000) + 300 })}`;
@@ -116,7 +117,7 @@ describe("pg 저장소", () => {
 
   test("접속 실패(틀린 비밀번호, 닫힌 포트)는 사용 불가이며 Mock으로 대신하지 않는다", async () => {
     expect(await repository(DIRECT.replace(new URL(DIRECT).password, "wrong")).load()).toEqual(UNAVAILABLE);
-    expect(await repository(DIRECT.replace("54322", "1")).load()).toEqual(UNAVAILABLE);
+    expect(await repository(DIRECT.replace(String(target.dbPort), "1")).load()).toEqual(UNAVAILABLE);
   });
 
   test("서버가 접속을 끊어도 다음 조회는 회복한다", async () => {

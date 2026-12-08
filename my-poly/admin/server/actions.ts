@@ -4,6 +4,7 @@ import { VALUE_SCHEMAS } from "../../src/domain/model/policy.ts";
 import { parseRows, type PolicyRows } from "../../src/server/repositories/rows.ts";
 import { CHECKLIST, type ChecklistKey } from "../checklist.ts";
 import { ACTOR, asRole, type Query, type Role } from "./db.ts";
+import { checkTree, editTree, newNodeId, TreeError } from "./tree.ts";
 
 const id = z.string().min(1).max(100);
 const draft = { draftId: z.number().int().positive(), version: z.number().int().positive() };
@@ -13,7 +14,18 @@ const day = z.union([z.iso.date(), z.literal("")]).transform((v) => v || null);
 type Kind = keyof typeof VALUE_SCHEMAS;
 const kind = z.enum(Object.keys(VALUE_SCHEMAS) as [Kind, ...Kind[]]);
 const state = z.enum(["none", "specified", "text_only", "unknown"]);
-const evidence = { originalText: nullable, quote: text, sourceField: z.string().max(100) };
+const evidenceList = z.array(z.strictObject({ quote: text, sourceField: z.string().max(100) })).max(10);
+/** 근거 편집기는 목록을 JSON 문자열 하나로 보낸다. */
+const evidenceText = z.string().max(20_000).transform((value, ctx) => {
+  try {
+    return evidenceList.parse(JSON.parse(value || "[]"));
+  } catch {
+    ctx.addIssue({ code: "custom", message: "근거 형식 오류" });
+    return z.NEVER;
+  }
+});
+const evidence = { originalText: nullable, evidence: evidenceText };
+const groupType = z.enum(["all_of", "any_of"]);
 
 export const actionSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("start"), policyId: id, revision: z.number().int().nonnegative() }),
@@ -25,6 +37,12 @@ export const actionSchema = z.discriminatedUnion("type", [
     }).optional(),
     condition: z.strictObject({ conditionId: id, constraintState: state, value: text, ...evidence }).optional(),
     added: z.strictObject({ role: z.enum(["required", "exclusion"]), kind, constraintState: state, value: text, ...evidence }).optional(),
+  }),
+  z.strictObject({
+    type: z.literal("structure"), policyId: id, ...draft, op: z.enum(["delete", "wrap", "unwrap", "setType", "move"]), nodeId: id,
+    groupType: groupType.optional(),
+    /** "required" | "exclusion" 이면 그 최상위, 아니면 묶음의 노드 ID */
+    to: id.optional(), confirm: z.boolean().optional(),
   }),
   z.strictObject({ type: z.literal("submit"), ...draft }),
   z.strictObject({ type: z.literal("discard"), ...draft, confirm: z.literal(true) }),
@@ -78,15 +96,16 @@ function parseValue(kindName: Kind, raw: string, constraintState: string): unkno
   return parsed.data;
 }
 
-function evidenceFor(content: PolicyRows, policyId: string, nodeId: string, quote: string, sourceField: string, hash: string): PolicyRows["evidence"] {
+/** 그 조건의 근거를 입력한 목록으로 바꾼다. 빈 줄은 뺀다. 그대로인 근거는 확인했던 원문 버전을 유지한다. */
+function evidenceFor(content: PolicyRows, policyId: string, nodeId: string, list: z.infer<typeof evidenceList>, hash: string): PolicyRows["evidence"] {
   const rest = content.evidence.filter((e) => e.node_id !== nodeId);
-  const [first, ...others] = content.evidence.filter((e) => e.node_id === nodeId).sort((a, b) => a.position - b.position);
-  if (!quote.trim()) return rest;
-  const changed = !first || first.quote !== quote || first.source_field !== sourceField;
-  return [...rest, {
-    policy_id: policyId, node_id: nodeId, position: first?.position ?? 0, source_id: content.policy.source_id,
-    source_field: sourceField || "원문", quote, source_hash: changed ? hash : first.source_hash,
-  }, ...others];
+  const before = content.evidence.filter((e) => e.node_id === nodeId);
+  const next = list.filter((e) => e.quote.trim()).map((e, position) => {
+    const sourceField = e.sourceField || "원문";
+    const same = before.find((b) => b.quote === e.quote && b.source_field === sourceField);
+    return { policy_id: policyId, node_id: nodeId, position, source_id: content.policy.source_id, source_field: sourceField, quote: e.quote, source_hash: same?.source_hash ?? hash };
+  });
+  return [...rest, ...next];
 }
 
 function patch(content: PolicyRows, action: Extract<Action, { type: "save" }>, hash: string): PolicyRows {
@@ -105,32 +124,38 @@ function patch(content: PolicyRows, action: Extract<Action, { type: "save" }>, h
     row.constraint_state = c.constraintState;
     row.value = parseValue(row.kind as Kind, c.value, c.constraintState);
     row.original_text = c.originalText;
-    next.evidence = evidenceFor(next, action.policyId, row.node_id, c.quote, c.sourceField, hash);
+    next.evidence = evidenceFor(next, action.policyId, row.node_id, c.evidence, hash);
   }
   const a = action.added;
   if (a) {
     const roots = next.conditions.filter((x) => x.role === a.role && x.parent_node_id === null);
     const position = roots.reduce((n, x) => Math.max(n, x.position + 1), 0);
-    const nodeId = `${a.role === "required" ? "r" : "x"}${position}`;
+    const nodeId = newNodeId(next.conditions);
     next.conditions.push({
       policy_id: action.policyId, node_id: nodeId, parent_node_id: null, position, role: a.role, node_type: "condition",
       condition_id: `${action.policyId}-${a.kind}-${nodeId}`, kind: a.kind, constraint_state: a.constraintState,
       value: parseValue(a.kind, a.value, a.constraintState), original_text: a.originalText, structured_by: "manual",
       verification_level: 2, meaning_confirmed: false, assumed: false, anomaly: "none",
     });
-    next.evidence = evidenceFor(next, action.policyId, nodeId, a.quote, a.sourceField, hash);
+    next.evidence = evidenceFor(next, action.policyId, nodeId, a.evidence, hash);
   }
-  // 저장 전에 표준 스키마로 검사한다. 완전성과 검증 수준은 DB가 다시 정한다.
+  checkContent(next);
+  return next;
+}
+
+/** 저장 전에 트리와 표준 스키마를 검사한다. 완전성과 검증 수준은 DB가 다시 정한다. */
+function checkContent(next: PolicyRows): void {
+  const tree = checkTree(next.conditions);
+  if (tree.length) throw new Refused(422, "저장하지 않았어요. 조건 구조를 확인해 주세요.", tree.slice(0, 3));
   const completeness = next.policy.eligibility_completeness === "complete" ? "partial" : next.policy.eligibility_completeness;
   const checked = parseRows({ ...next, policy: { ...next.policy, eligibility_completeness: completeness } });
   if (!checked.success) {
     throw new Refused(422, "저장하지 않았어요. 입력을 확인해 주세요.", checked.error.issues.slice(0, 5).map((i) => `${i.path.join(".")}: ${i.message}`));
   }
-  return next;
 }
 
 const ROLE: Record<Action["type"], Role> = {
-  start: "mypoly_editor", save: "mypoly_editor", submit: "mypoly_editor", discard: "mypoly_editor",
+  start: "mypoly_editor", save: "mypoly_editor", structure: "mypoly_editor", submit: "mypoly_editor", discard: "mypoly_editor",
   reviewCondition: "mypoly_reviewer", completeReview: "mypoly_reviewer", returnDraft: "mypoly_reviewer",
   approve: "mypoly_publisher", stop: "mypoly_publisher",
 };
@@ -147,6 +172,26 @@ async function run(query: Query, action: Action): Promise<void> {
       await query("select mypoly.save_draft($1, $2, $3, $4)", [action.draftId, action.version, JSON.stringify(next), ACTOR]);
       return;
     }
+    case "structure": {
+      const open = await openDraft(query, action.draftId, action.version);
+      if (open.policy_id !== action.policyId) throw new Refused(404, "초안을 찾을 수 없어요.");
+      // 지우면 신청 자격의 범위가 달라지므로 확인을 요구한다.
+      if (action.op === "delete" && !action.confirm) throw new Refused(422, "삭제하려면 확인해 주세요.");
+      const top = action.to === "required" || action.to === "exclusion";
+      let next: PolicyRows;
+      try {
+        next = editTree(open.content,
+          action.op === "move" ? { op: "move", nodeId: action.nodeId, parentId: top || !action.to ? null : action.to, role: action.to === "exclusion" ? "exclusion" : "required" }
+          : action.op === "wrap" || action.op === "setType" ? { op: action.op, nodeId: action.nodeId, groupType: action.groupType ?? "all_of" }
+          : { op: action.op, nodeId: action.nodeId });
+      } catch (e) {
+        if (e instanceof TreeError) throw new Refused(422, e.message);
+        throw e;
+      }
+      checkContent(next);
+      await query("select mypoly.save_draft($1, $2, $3, $4)", [action.draftId, action.version, JSON.stringify(next), ACTOR]);
+      return;
+    }
     case "submit":
       await query("select mypoly.submit_draft($1, $2)", [action.draftId, action.version]);
       return;
@@ -155,15 +200,15 @@ async function run(query: Query, action: Action): Promise<void> {
       return;
     case "reviewCondition": {
       if (action.result === "approved") {
-        // VC-01: 근거 인용이 보관된 원문에 그대로 있어야 승인한다.
+        // VC-01: 근거 인용이 보관된 원문의 그 항목에 그대로 있어야 승인한다.
         const open = await openDraft(query, action.draftId, action.version);
         const row = open.content.conditions.find((c) => c.condition_id === action.conditionId);
         if (!row) throw new Refused(404, "조건을 찾을 수 없어요.");
         const quotes = open.content.evidence.filter((e) => e.node_id === row.node_id);
         const original = (await record(query, open.policy_id))?.raw;
         if (!original) throw new Refused(422, "원문을 확인할 수 없어 승인할 수 없어요.");
-        if (!quotes.length || !quotes.every((e) => Object.values(original).some((v) => v.includes(e.quote)))) {
-          throw new Refused(422, "근거 문장이 원문에 그대로 있지 않아 승인할 수 없어요.");
+        if (!quotes.length || !quotes.every((e) => original[e.source_field]?.includes(e.quote))) {
+          throw new Refused(422, "근거 문장이 지정한 원문 항목에 그대로 있지 않아 승인할 수 없어요.");
         }
       }
       await query("select mypoly.review_condition($1, $2, $3, $4, $5, $6, $7)",
@@ -186,6 +231,7 @@ async function run(query: Query, action: Action): Promise<void> {
 
 // DB 오류 문장은 식별자를 담을 수 있어 그대로 내보내지 않는다.
 const MESSAGES: [string, string][] = [
+  ["source changed", "초안을 만든 뒤 원문이 바뀌었어요. 초안을 버리고 새로 만들어 다시 검수해 주세요."],
   ["confirmed comparison", "원문과 대조했는지 확인해 주세요."],
   ["needs evidence", "원문 근거가 있어야 해요."],
   ["permission is not allowed", "출처의 이용 권한이 없어 게시할 수 없어요."],
@@ -203,7 +249,7 @@ function failure(error: unknown): Result {
   const e = error as { code?: string; message?: string; constraint?: string };
   const found = MESSAGES.find(([key]) => `${e.message} ${e.constraint}`.includes(key))?.[1];
   switch (e.code) {
-    case "MP409": return { status: 409, message: CONFLICT };
+    case "MP409": return { status: 409, message: found ?? CONFLICT };
     case "MP403": case "42501": return { status: 403, message: found ?? "이 작업은 허용되지 않아요." };
     case "MP422": case "P0001": case "23514": return { status: 422, message: found ?? "지금 상태에서는 할 수 없어요." };
     case "23505": return { status: 409, message: found ?? CONFLICT };

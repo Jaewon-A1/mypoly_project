@@ -2,9 +2,10 @@
 import { execFileSync } from "node:child_process";
 import pg from "pg";
 import { ADMIN_URL } from "../../scripts/db/local.ts";
+import { container } from "../../scripts/db/target.ts";
 import { expect, fillToReview, submitReview, test } from "../e2e/fixtures.ts";
 
-const CONTAINER = "supabase_db_my-poly";
+const CONTAINER = container("db");
 const UNAVAILABLE = "지금은 정책 정보를 불러올 수 없어요";
 
 test.describe.configure({ mode: "serial" });
@@ -66,7 +67,7 @@ test("DB가 멈추면 안내와 503만 나오고 Mock으로 대신하지 않으�
   await expect(page.locator("article")).toHaveCount(0);
   const api = await request.get("/api/policies", { timeout: 30_000 });
   expect(api.status()).toBe(503);
-  expect(await api.text()).not.toMatch(/postgres|mypoly_app|54322|\[가상\]/);
+  expect(await api.text()).not.toMatch(/postgres|mypoly_app|5432[0-9]|\[가상\]/);
   await page.goto("/policies/B01");
   await expect(page.locator("#content")).not.toContainText("[가상]");
   await page.goto("/");

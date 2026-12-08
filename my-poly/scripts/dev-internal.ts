@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 
 const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
-const child = spawn(process.execPath, [next, "dev", ...process.argv.slice(2)], {
+const child = spawn(process.execPath, [next, "dev", "-H", "127.0.0.1", ...process.argv.slice(2)], {
   stdio: "inherit",
   env: { ...process.env, AI_COUNSELING_ENABLED: "true", APP_ENV: "internal" },
 });

@@ -23,9 +23,9 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 beforeEach(async () => {
   clock = 1_000_000;
   server = createServer();
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  await new Promise<void>((done) => server.listen(0, "127.0.0.2", done));
   port = (server.address() as AddressInfo).port;
-  origin = `http://127.0.0.1:${port}`;
+  origin = `http://127.0.0.2:${port}`;
   const gate = createGate({ port, verify: (p) => verifyPassword(file, p), audit: auditTo(file), now: () => clock });
   server.on("request", (req, res) => void gate.handle(req, res).then((handled) => handled || res.end("PASSED")));
 });
@@ -34,7 +34,7 @@ afterEach(() => new Promise((done) => server.close(done)));
 type Reply = { status: number; headers: Record<string, string | string[] | undefined>; body: string };
 function send(path: string, options: { method?: string; headers?: Record<string, string>; body?: string } = {}): Promise<Reply> {
   return new Promise((done, fail) => {
-    const r = request({ host: "127.0.0.1", port, path, method: options.method ?? "GET", headers: options.headers }, (res) => {
+    const r = request({ host: "127.0.0.2", port, path, method: options.method ?? "GET", headers: options.headers }, (res) => {
       let body = "";
       res.on("data", (c) => (body += c));
       res.on("end", () => done({ status: res.statusCode!, headers: res.headers, body }));
@@ -109,10 +109,10 @@ describe("로그인과 세션", () => {
 describe("위조 요청과 반복 시도", () => {
   test("RAC-01-2 다른 Host·Origin·사이트의 요청은 거절한다", async () => {
     const cookie = await signedIn();
-    for (const host of [`localhost:${port}`, `evil.example:${port}`, "127.0.0.1"]) {
+    for (const host of [`localhost:${port}`, `evil.example:${port}`, "127.0.0.2", `127.0.0.1:${port}`]) {
       expect((await send("/", { headers: { host, cookie } })).status, host).toBe(403);
     }
-    for (const headers of [{ origin: "http://evil.example" }, { origin: "null" }, { origin: `http://127.0.0.1:${port + 1}` }, { "sec-fetch-site": "cross-site" }] as Record<string, string>[]) {
+    for (const headers of [{ origin: "http://evil.example" }, { origin: "null" }, { origin: `http://127.0.0.2:${port + 1}` }, { "sec-fetch-site": "cross-site" }] as Record<string, string>[]) {
       expect((await login(PASSWORD, headers)).status, JSON.stringify(headers)).toBe(403);
     }
     expect((await send("/login", { method: "POST", headers: { cookie } })).status).toBe(403);

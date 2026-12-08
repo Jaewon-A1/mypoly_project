@@ -36,12 +36,15 @@ button:disabled{opacity:.55;cursor:default}
 .row label{margin:0}
 mark{background:#FFF2DB;color:inherit;border-bottom:2px solid #8A5300}
 .cond{border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px}
+mark:target{outline:3px solid var(--strong);outline-offset:2px}
+details{margin-top:6px} summary{cursor:pointer;color:var(--strong);font-size:13px}
+details form{margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
 .group{border-left:3px solid var(--secondary);padding-left:12px}
 dt{color:var(--muted);font-size:13px} dd{margin:0 0 8px}
 label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
 label>input:not([type=checkbox]):not([type=radio]),label>select,label>textarea{display:block;width:100%;margin-top:2px;color:var(--text)}
 label.check{color:var(--text);font-size:14px;display:flex;gap:6px;align-items:flex-start}
-fieldset{border:0;padding:0;margin:0;min-width:0}
+fieldset{border:0;padding:0;margin:0 0 8px;min-width:0}
 code{font-size:13px;background:#F4F1EC;padding:1px 4px;border-radius:4px}
 .alert{border-color:#B3261E}
 a{color:var(--strong)}

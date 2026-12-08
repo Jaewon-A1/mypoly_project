@@ -86,7 +86,7 @@ describe("검수에서 게시까지", () => {
     const before = await draftOf("DEMO1");
     const save = (value: string) => execute({
       type: "save", policyId: "DEMO1", draftId: before.id, version: before.version,
-      condition: { conditionId: "DEMO1-age", constraintState: "specified", value, originalText: "[가상]", quote: "만 19세 이상 34세 이하", sourceField: "지원 대상" },
+      condition: { conditionId: "DEMO1-age", constraintState: "specified", value, originalText: "[가상]", evidence: JSON.stringify([{ quote: "만 19세 이상 34세 이하", sourceField: "지원 대상" }]) },
     });
     for (const bad of ['{"min": 40, "max": 20}', "{", "", '{"min": 19, "nickname": 1}']) expect((await save(bad)).status, bad).toBe(422);
     expect((await draftOf("DEMO1")).version).toBe(before.version);
@@ -101,9 +101,9 @@ describe("검수에서 게시까지", () => {
     const d = await draftOf("DEMO1");
     await execute({
       type: "save", policyId: "DEMO1", draftId: d.id, version: d.version,
-      condition: { conditionId: "DEMO1-job", constraintState: "text_only", value: "", originalText: "[가상]", quote: "원문에 없는 문장", sourceField: "지원 대상" },
+      condition: { conditionId: "DEMO1-job", constraintState: "text_only", value: "", originalText: "[가상]", evidence: JSON.stringify([{ quote: "원문에 없는 문장", sourceField: "지원 대상" }]) },
     });
-    expect(await approveCondition("DEMO1", "DEMO1-job")).toMatchObject({ status: 422, message: expect.stringContaining("원문에 그대로") });
+    expect(await approveCondition("DEMO1", "DEMO1-job")).toMatchObject({ status: 422, message: expect.stringContaining("원문 항목에 그대로") });
     expect(await approveCondition("DEMO1", "DEMO1-age")).toEqual({ status: 200 });
   });
 

@@ -112,6 +112,16 @@ PGlite와 로컬 Supabase에서 같은 시험(`publish-approval.pglite.test.ts`)
 
 확인하지 않은 것: 운영 환경, 로그인 계정을 통한 앱 경로(아직 없음).
 
+### 2.9 개발 DB와 시험 DB 분리 (2026-12-08)
+
+| | 개발(수동 검수) | 자동 시험 |
+|---|---|---|
+| 프로젝트·볼륨 | `my-poly` | `my-poly-test` (끝나면 삭제) |
+| DB 포트 | 54322 | 54324 |
+| 지우는 명령 | `npm run db:reset-dev -- delete-dev-data` (먼저 백업, 실제 데이터면 거절) | 시험 명령이 자동 |
+
+시험·초기화 전에 접속 주소, 그 포트를 연 컨테이너, DB 안의 표식(`mypoly_meta.database_purpose = test`)을 모두 확인한다(`scripts/db/guard.ts`). 운영 DB는 없으며 로컬이 아닌 주소는 거절한다. **막지 못하는 것:** `npx supabase db reset`을 직접 실행하거나 소유자 접속으로 직접 지우는 것.
+
 ### 2.2 확인 항목
 
 | # | 항목 | 이유 |

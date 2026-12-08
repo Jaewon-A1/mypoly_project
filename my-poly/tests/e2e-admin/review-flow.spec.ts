@@ -5,9 +5,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import pg from "pg";
 import { ADMIN_URL } from "../../scripts/db/local.ts";
+import { container } from "../../scripts/db/target.ts";
 
 const PUBLIC = "http://localhost:3311";
-const CONTAINER = "supabase_db_my-poly";
+const CONTAINER = container("db");
 const SHOTS = "screenshots/admin";
 const TITLE = "[가상] 청년 면접 준비 지원 (게시 전)";
 const PUBLIC_MISSING = "정책을 찾을 수 없어요";
@@ -20,7 +21,7 @@ let page: Page;
 const errors: string[] = [];
 
 test.beforeAll(async ({ browser }) => {
-  context = await browser.newContext({ viewport: { width: 1280, height: 800 }, baseURL: "http://127.0.0.1:3310" });
+  context = await browser.newContext({ viewport: { width: 1280, height: 800 }, baseURL: "http://127.0.0.2:3310" });
   page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -82,7 +83,7 @@ const apiStatus = (action: object, token?: string) => page.evaluate(async ({ act
 test("RT-01 로그인 전에는 아무것도 열리지 않고, 공개 서비스에는 관리자 경로가 없다", async ({ request }) => {
   await page.goto("/policies/DEMO1");
   expect((await request.get("/policies")).status()).toBe(401);
-  expect((await request.post("/api/action", { headers: { origin: "http://127.0.0.1:3310" }, data: { type: "stop" } })).status()).toBe(401);
+  expect((await request.post("/api/action", { headers: { origin: "http://127.0.0.2:3310" }, data: { type: "stop" } })).status()).toBe(401);
   for (const path of ["/api/action", "/login", "/sources", "/history"]) expect((await request.get(`${PUBLIC}${path}`)).status(), path).toBe(404);
   expect((await request.post(`${PUBLIC}/api/action`, { data: {} })).status()).toBe(404);
 });
@@ -103,17 +104,17 @@ test("로그인과 대시보드: 숫자가 DB와 같고 목록으로 이동한�
   await expect(page.getByText(`${held}건. 초안 상태와 공개 상태는`)).toBeVisible();
 });
 
-test("RAC-01 관리자 쿠키는 localhost의 공개 서비스로 가지 않는다 (127.0.0.1로 열면 전송되는 한계)", async () => {
+test("RAC-01 KI-61 관리자 쿠키는 공개 서비스의 어느 주소로도 전송되지 않는다", async () => {
   const viewer = await context.newPage();
-  const request = viewer.waitForRequest(`${PUBLIC}/`);
-  await viewer.goto(PUBLIC);
-  expect((await (await request).allHeaders()).cookie ?? "").not.toContain("mypoly_admin");
-  // 쿠키는 포트를 구분하지 않는다. 같은 127.0.0.1로 열면 전송된다 (review-system-spec 6.1의 한계).
-  const sameHost = viewer.waitForRequest("http://127.0.0.1:3311/");
-  await viewer.goto("http://127.0.0.1:3311/");
-  expect((await (await sameHost).allHeaders()).cookie).toContain("mypoly_admin");
+  for (const url of [`${PUBLIC}/`, "http://127.0.0.1:3311/"]) {
+    const request = viewer.waitForRequest(url);
+    await viewer.goto(url);
+    expect((await (await request).allHeaders()).cookie ?? "", url).not.toContain("mypoly_admin");
+  }
   await viewer.close();
-  expect((await context.cookies("http://127.0.0.1:3310")).map((c) => c.name)).toContain("mypoly_admin");
+  const cookie = (await context.cookies()).find((c) => c.name === "mypoly_admin")!;
+  // Domain이 없는 호스트 전용 쿠키다.
+  expect(cookie).toMatchObject({ domain: "127.0.0.2", path: "/", httpOnly: true, secure: true, sameSite: "Strict" });
 });
 
 test("검색·거르기·쪽 이동", async () => {
@@ -151,13 +152,25 @@ test("상세: 원문과 구조화 결과를 비교하고, 초안을 만들어도
 test("조건 검수: 잘못된 값 거절, 근거 없는 L4 거절, 수정 후 승인", async () => {
   await page.goto("/policies/DEMO1/conditions/DEMO1-age");
   const edit = form("조건 수정");
-  await edit.getByLabel("값 (JSON)").fill('{"min": 40, "max": 20}');
+  await expect(page.getByText("지금 값: 만 나이 19세 이상 34세 이하")).toBeVisible();
+  await edit.getByLabel("최소 연령(만)").fill("40");
+  await edit.getByLabel("최대 연령(만)").fill("20");
   await expect(edit.getByText("저장하지 않은 변경이 있어요")).toBeVisible();
   await edit.getByRole("button", { name: "초안에 수정 저장" }).click();
   await expect(edit.getByRole("alert")).toContainText("조건 값을 확인해 주세요");
-  await expect(edit.getByLabel("값 (JSON)")).toHaveValue('{"min": 40, "max": 20}');
-  await edit.getByLabel("값 (JSON)").fill('{"min": 19, "max": 34, "basis": "full_age", "extendedMax": 39}');
+  await expect(edit.getByLabel("최소 연령(만)")).toHaveValue("40");
+  await edit.getByLabel("최소 연령(만)").fill("19");
+  await edit.getByLabel("최대 연령(만)").fill("34");
+  await edit.getByLabel("병역 등으로 늘 때의 최대 연령").fill("39");
+  await expect(edit.getByText("만 나이 19세 이상 34세 이하 (사유에 따라 39세까지)")).toBeVisible();
+  // 고급 편집은 같은 값의 JSON을 보여주고, 돌아와도 값이 그대로다.
+  await edit.getByLabel("고급(JSON) 편집").check();
+  await expect(edit.getByLabel("값 (고급: JSON)")).toHaveValue('{"min":19,"max":34,"basis":"full_age","extendedMax":39}');
+  await edit.getByLabel("고급(JSON) 편집").uncheck();
+  await expect(edit.getByLabel("병역 등으로 늘 때의 최대 연령")).toHaveValue("39");
   await ok("조건 수정", "초안에 수정 저장", "초안에 저장했어요");
+  expect((await sql("select content -> 'conditions' -> 0 -> 'value' as v from mypoly.policy_drafts where policy_id = 'DEMO1' and state = 'draft'"))[0].v)
+    .toEqual({ min: 19, max: 34, basis: "full_age", extendedMax: 39 });
 
   const review = form("검수 결과");
   await review.getByLabel("승인 (L4)").check();
@@ -273,6 +286,78 @@ test("RT-05 게시 권한이 없는 출처는 게시 승인을 할 수 없다", 
   }
 });
 
+test("RAC-13 조건 구조와 근거 편집은 초안에만 반영되고, 승인은 다시 받아야 한다", async () => {
+  const publicBefore = await sql("select node_id, parent_node_id, value from mypoly.policy_conditions where policy_id = 'M02' order by node_id");
+  await page.goto("/policies/M02");
+  await ok("초안 만들기", "초안 만들기", "초안을 만들었어요");
+  await expect(page.getByText(/검수 진행률 \d+\/\d+/)).toBeVisible();
+  const leaves = async () => (await sql("select c ->> 'node_id' as id, c ->> 'parent_node_id' as parent, c ->> 'node_type' as type, c ->> 'kind' as kind from mypoly.policy_drafts d, jsonb_array_elements(d.content -> 'conditions') c where d.policy_id = 'M02' and d.state = 'draft' order by 1")) as { id: string; parent: string | null; type: string; kind: string }[];
+  const [first, second] = (await leaves()).filter((c) => c.type === "condition" && c.parent === null && c.id.startsWith("r"));
+  const open = async (id: string) => page.getByText(new RegExp(`(조건|묶음) ${id.replace(".", "\\.")} 구조 바꾸기`)).click();
+  await open(first!.id);
+  await page.getByRole("form", { name: new RegExp(`조건 ${first!.id} 묶기`) }).getByRole("button").click();
+  await expect(page.locator("#flash")).toContainText("새 묶음을 만들었어요");
+  const group = (await leaves()).find((c) => c.type === "any_of")!;
+  await open(second!.id);
+  const move = page.getByRole("form", { name: new RegExp(`조건 ${second!.id} 옮기기`) });
+  await move.getByLabel("옮길 곳").selectOption(group.id);
+  await move.getByRole("button").click();
+  await expect(page.locator("#flash")).toContainText("옮겼어요");
+  expect((await leaves()).find((c) => c.id === second!.id)!.parent).toBe(group.id);
+  await expect(page.getByRole("heading", { name: /하나 이상 충족 \(OR\)/ })).toBeVisible();
+  await shot("12-structure");
+  await axe("구조 편집");
+
+  // 근거 추가: 원문에 없는 문장은 바로 표시한다.
+  await page.goto(`/policies/M02/conditions/${encodeURIComponent((await sql(`select condition_id as c from mypoly.policy_conditions where policy_id = 'M02' and node_id = '${first!.id}'`))[0].c as string)}`);
+  const edit = form("조건 수정");
+  await edit.getByRole("button", { name: "근거 추가" }).click();
+  await edit.getByLabel("근거 2의 원문 항목").fill("지원 대상");
+  await edit.getByLabel("근거 2의 문장").fill("원문에 없는 문장");
+  await expect(edit.getByText("✕ 원문에 없음")).toBeVisible();
+  await ok("조건 수정", "초안에 수정 저장", "초안에 저장했어요");
+  await form("검수 결과").getByLabel("승인 (L4)").check();
+  await form("검수 결과").getByLabel("원문과 조건의 값·뜻이 일치하는지").check();
+  await form("검수 결과").getByRole("button", { name: "검수 결과 저장" }).click();
+  await expect(form("검수 결과").getByRole("alert")).toContainText("원문 항목에 그대로 있지 않아");
+  await form("조건 수정").getByRole("button", { name: "근거 2 삭제" }).click();
+  await ok("조건 수정", "초안에 수정 저장", "초안에 저장했어요");
+  await shot("14-condition-form");
+
+  // 삭제는 확인해야 하고, 공개본은 그대로다.
+  await page.goto("/policies/M02");
+  await open(second!.id);
+  const remove = page.getByRole("form", { name: new RegExp(`조건 ${second!.id} 삭제`) });
+  await remove.getByRole("checkbox").check();
+  await remove.getByRole("button", { name: "삭제" }).click();
+  await expect(page.locator("#flash")).toContainText("초안에서 삭제했어요");
+  await expect(page.getByText(/삭제 1/)).toBeVisible();
+  expect(await sql("select node_id, parent_node_id, value from mypoly.policy_conditions where policy_id = 'M02' order by node_id")).toEqual(publicBefore);
+});
+
+test("RT-06 원문이 바뀌면 낡은 초안은 게시할 수 없고, 공개 정책은 보류하고 재검수를 요구한다", async () => {
+  // DEMO2의 초안은 검수 완료 상태다.
+  const draft = (await sql("select id::int, draft_version as v from mypoly.policy_drafts where policy_id = 'DEMO2' and state = 'reviewed'"))[0] as { id: number; v: number };
+  await sql("update mypoly.policy_source_records set raw = jsonb_set(raw, '{지원 대상}', '\"[가상] 만 19세 이상 29세 이하\"'), content_hash = 'changed-e2e' where policy_id = 'DEMO2'");
+  await page.goto("/policies/DEMO2");
+  await expect(page.getByText("✕ 원문이 바뀌었어요")).toBeVisible();
+  await expect(page.getByText("✕ 원문에 없음").first()).toBeVisible();
+  await expect(form("게시 승인").getByRole("button", { name: "게시 승인" })).toBeDisabled();
+  const [{ revision }] = await sql("select revision::int from mypoly.policy_revisions where policy_id = 'DEMO2'") as [{ revision: number }];
+  expect(await apiStatus({ type: "approve", draftId: draft.id, version: draft.v, revision, confirm: true })).toBe(409);
+  expect(await publicTitle("DEMO2")).toBeNull();
+  await shot("13-source-change");
+
+  // 이미 공개된 정책: 근거가 사라지면 사용자 화면에서 내려간다.
+  const published = (await sql("select p.id from mypoly.published_policies p join mypoly.condition_evidence e on e.policy_id = p.id join mypoly.policy_source_records r on r.policy_id = p.id where p.id <> 'M02' order by p.id limit 1"))[0].id as string;
+  expect(await publicTitle(published)).not.toBeNull();
+  await sql(`update mypoly.policy_source_records set raw = jsonb_build_object('안내', '[가상] 내용이 모두 바뀜'), content_hash = 'changed-e2e' where policy_id = '${published}'`);
+  expect(await publicTitle(published)).toBeNull();
+  await page.goto(`/policies/${published}`);
+  await expect(page.getByText("! 재검수 필요")).toBeVisible();
+  await expect(page.getByText("안전을 위해 공개를 보류했어요")).toBeVisible();
+});
+
 test("좁은 화면에서도 가로로 넘치지 않는다", async () => {
   await page.setViewportSize({ width: 390, height: 800 });
   for (const path of ["/", "/policies", "/policies/DEMO2", "/policies/DEMO2/conditions/DEMO2-age", "/policies/DEMO1/history", "/sources", "/history"]) {
@@ -315,7 +400,7 @@ test("DB가 멈추면 저장하지 않고 오류를 알리며, 다른 데이터�
   page.once("dialog", (d) => void d.accept());
   await page.goto("/policies");
   await expect(page.getByRole("heading", { name: "정보를 불러오지 못했어요" })).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator("body")).not.toContainText(/postgres|54322|mypoly_review_app|면접 준비/);
+  await expect(page.locator("body")).not.toContainText(/postgres|5432[0-9]|mypoly_review_app|면접 준비/);
   await shot("11-db-error");
   execFileSync("docker", ["start", CONTAINER]);
   await expect.poll(() => sql("select 1").then(() => true, () => false), { timeout: 60_000 }).toBe(true);

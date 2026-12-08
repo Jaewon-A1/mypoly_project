@@ -3,10 +3,11 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, createHmac, pbkdf2Sync, randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import pg from "pg";
+import { adminUrl, target } from "./target.ts";
 
 export const NETWORK = "mypoly-local";
-// Supabase CLI의 로컬 기본값이며 비밀값이 아니다. 127.0.0.1에서만 열려 있어야 한다.
-export const ADMIN_URL = "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+/** 지금 대상(MYPOLY_DB_TARGET)의 소유자 접속. 127.0.0.1에서만 열려 있어야 한다. */
+export const ADMIN_URL = adminUrl();
 export const READER = "mypoly_app";
 export const supabaseEnv = { ...process.env, DO_NOT_TRACK: "1", SUPABASE_TELEMETRY_DISABLED: "1" };
 
@@ -52,18 +53,25 @@ ${open.join("\n")}`);
   process.exit(1);
 }
 
-function start(): void {
+/** 스택을 켠다. args로 작업 폴더를 지정한다. 데이터는 지우지 않는다. */
+export function startStack(args = ""): void {
   if (!docker("network", "ls", "--format", "{{.Name}}").split("\n").includes(NETWORK)) {
     docker("network", "create", "-o", "com.docker.network.bridge.host_binding_ipv4=127.0.0.1", NETWORK);
   }
   // 시작 안내에 로컬 키와 접속 문자열이 나오므로 출력하지 않는다.
-  const result = spawnSync(`npx supabase start --network-id ${NETWORK}`, { shell: true, encoding: "utf8", env: supabaseEnv });
+  const result = spawnSync(`npx supabase start --network-id ${NETWORK} ${args}`, { shell: true, encoding: "utf8", env: supabaseEnv });
   if (result.status !== 0) {
     console.error(result.stderr);
     process.exit(result.status ?? 1);
   }
   assertNotExposed();
   console.log("로컬 Supabase 시작");
+}
+
+function start(): void {
+  startStack();
+  // 새 Migration만 적용한다. 기존 데이터는 남는다.
+  run("npx supabase migration up --local");
 }
 
 /** PostgreSQL이 저장하는 SCRAM 검증값. 비밀번호 원문이 SQL 문과 로그에 남지 않게 한다. */
@@ -87,7 +95,7 @@ export async function readerUrl(): Promise<string> {
   } finally {
     await admin.end();
   }
-  return `postgresql://${READER}:${password}@127.0.0.1:54322/postgres`;
+  return `postgresql://${READER}:${password}@127.0.0.1:${target.dbPort}/postgres`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

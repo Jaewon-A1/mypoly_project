@@ -1,6 +1,7 @@
 // 관리자 앱의 관문. 여기를 통과하지 않은 요청은 Next.js에 닿지 않는다 (review-system-spec 6절).
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { ADMIN_HOST } from "../guard.ts";
 import type { AuditEvent } from "./credentials.ts";
 
 export const SESSION_COOKIE = "mypoly_admin";
@@ -61,7 +62,7 @@ async function form(request: IncomingMessage): Promise<URLSearchParams | null> {
 
 export function createGate({ port, verify, audit, now = Date.now }: GateOptions) {
   const sessions = new Map<string, Session>();
-  const host = `127.0.0.1:${port}`;
+  const host = `${ADMIN_HOST}:${port}`;
   let failures = 0;
   let lockedUntil = 0;
 

@@ -2,6 +2,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // 개발 모드의 화면 갱신 요청을 관리자 주소에서 허용한다.
+  allowedDevOrigins: ["127.0.0.2"],
   poweredByHeader: false,
   agentRules: false,
   experimental: { agentUpgrade: false },

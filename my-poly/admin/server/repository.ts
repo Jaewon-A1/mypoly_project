@@ -107,6 +107,8 @@ const HISTORY = `
       from mypoly.draft_condition_reviews r join mypoly.policy_drafts d on d.id = r.draft_id
     union all
     select changed_at, policy_id, 'publish_' || to_state, actor_role, concat_ws(' · ', from_state || ' → ' || to_state, reason) from mypoly.publish_events
+    union all
+    select at, policy_id, 'source_changed', 'source-monitor', concat_ws(' · ', '바뀐 항목: ' || array_to_string(changed_fields, ', '), '근거가 사라진 조건 ' || cardinality(invalid_conditions) || '건', case when held then '공개 보류' end) from mypoly.source_changes
   ) h where ($1::text is null or policy_id = $1) order by at desc limit $2`;
 
 const history = async (query: Query, policyId: string | null, limit: number): Promise<HistoryEntry[]> =>
@@ -157,13 +159,15 @@ export async function overview() {
   });
 }
 
-export type Draft = { id: number; state: DraftState; version: number; baseRevision: number; content: PolicyRows; stale: boolean };
+export type Draft = { id: number; state: DraftState; version: number; baseRevision: number; content: PolicyRows; stale: boolean; sourceStale: boolean };
+export type SourceChange = { at: string; fields: string[]; invalid: string[]; held: boolean };
 export type ConditionReview = { conditionId: string; result: string; reason: string | null; reviewer: string; at: string; baseRevision: number };
 export type Detail = {
   id: string; revision: number; current: PolicyRows; draft: Draft | null; source: SourceStatus;
   /** 보관된 원문. 없으면 원문을 확인할 수 없다. */
   original: Record<string, string> | null;
   reviews: ConditionReview[]; history: HistoryEntry[];
+  regions: Record<string, string>; sourceChanges: SourceChange[];
 };
 
 export async function policyDetail(id: string): Promise<Detail | null> {
@@ -171,8 +175,8 @@ export async function policyDetail(id: string): Promise<Detail | null> {
     const [head] = await query<{ revision: string; current: PolicyRows; source_id: string }>(
       "select r.revision, mypoly.current_content(p.id) as current, p.source_id from mypoly.policies p join mypoly.policy_revisions r on r.policy_id = p.id where p.id = $1", [id]);
     if (!head) return null;
-    const [draft] = await query<{ id: string; state: DraftState; draft_version: number; base_revision: string; content: PolicyRows }>(
-      "select id, state, draft_version, base_revision, content from mypoly.policy_drafts where policy_id = $1 and state in ('draft', 'submitted', 'reviewed')", [id]);
+    const [draft] = await query<{ id: string; state: DraftState; draft_version: number; base_revision: string; content: PolicyRows; source_stale: boolean }>(
+      "select id, state, draft_version, base_revision, content, base_source_hash is distinct from mypoly.source_hash(policy_id) as source_stale from mypoly.policy_drafts where policy_id = $1 and state in ('draft', 'submitted', 'reviewed')", [id]);
     const [record] = await query<{ raw: Record<string, string> | null }>(
       "select raw from mypoly.policy_source_records where policy_id = $1 order by last_seen_at desc limit 1", [id]);
     const source = (await sources(query)).find((s) => s.id === head.source_id)!;
@@ -181,10 +185,14 @@ export async function policyDetail(id: string): Promise<Detail | null> {
     const revision = Number(head.revision);
     return {
       id, revision, current: head.current, source,
-      draft: draft ? { id: Number(draft.id), state: draft.state, version: draft.draft_version, baseRevision: Number(draft.base_revision), content: draft.content, stale: Number(draft.base_revision) !== revision } : null,
+      draft: draft ? { id: Number(draft.id), state: draft.state, version: draft.draft_version, baseRevision: Number(draft.base_revision), content: draft.content, stale: Number(draft.base_revision) !== revision, sourceStale: draft.source_stale } : null,
       original: record?.raw ?? null,
       reviews: reviews.map((r) => ({ conditionId: r.condition_id, result: r.result, reason: r.reason, reviewer: r.reviewer_role, at: r.reviewed_at.toISOString(), baseRevision: Number(r.base_revision) })),
       history: await history(query, id, 100),
+      regions: Object.fromEntries((await query<{ code: string; name: string }>("select code, name from mypoly.regions order by code")).map((r) => [r.code, r.name])),
+      sourceChanges: (await query<{ at: Date; changed_fields: string[]; invalid_conditions: string[]; held: boolean }>(
+        "select at, changed_fields, invalid_conditions, held from mypoly.source_changes where policy_id = $1 order by id desc limit 5", [id]))
+        .map((c) => ({ at: c.at.toISOString(), fields: c.changed_fields, invalid: c.invalid_conditions, held: c.held })),
     };
   });
 }

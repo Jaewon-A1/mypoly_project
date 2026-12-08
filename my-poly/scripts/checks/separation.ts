@@ -13,7 +13,7 @@ import { ROOT } from "./files.ts";
 
 const MARKER = "MYPOLY_ADMIN_ONLY";
 const PORT = 3303;
-const origin = `http://127.0.0.1:${PORT}`;
+const origin = `http://127.0.0.2:${PORT}`;
 const problems: string[] = [];
 const expect = (name: string, got: unknown, want: unknown) => {
   if (got !== want) problems.push(`${name}: ${String(got)} (기대 ${String(want)})`);
@@ -31,7 +31,7 @@ for (const folder of [".next/server", ".next/static"]) {
 const routes = Object.keys(JSON.parse(readFileSync(join(ROOT, ".next/server/app-paths-manifest.json"), "utf8")));
 expect("공개 빌드의 관리자 경로", routes.some((r) => /admin|login|review-tool/i.test(r)), false);
 
-const status = (host: string, method = "GET", address = "127.0.0.1", path = "/") => new Promise<number | string>((resolve) => {
+const status = (host: string, method = "GET", address = "127.0.0.2", path = "/") => new Promise<number | string>((resolve) => {
   const r = request({ host: address, port: PORT, method, path, headers: { host, "x-middleware-subrequest": "proxy" }, timeout: 3000 }, (res) => {
     res.resume();
     resolve(res.statusCode!);
@@ -48,14 +48,14 @@ async function withServer(args: string[], env: NodeJS.ProcessEnv, ready: number,
     let got: number | string = "";
     for (let i = 0; i < 60 && got !== ready; i++) {
       await new Promise((r) => setTimeout(r, 500));
-      got = await status(`127.0.0.1:${PORT}`);
+      got = await status(`127.0.0.2:${PORT}`);
     }
     expect(`서버 준비(${args.at(0)})`, got, ready);
     await work();
   } finally {
     server.kill();
-    for (let i = 0; i < 20 && typeof (await status(`127.0.0.1:${PORT}`)) === "number"; i++) await new Promise((r) => setTimeout(r, 250));
-    expect("검사 뒤 남은 서버", typeof (await status(`127.0.0.1:${PORT}`)), "string");
+    for (let i = 0; i < 20 && typeof (await status(`127.0.0.2:${PORT}`)) === "number"; i++) await new Promise((r) => setTimeout(r, 250));
+    expect("검사 뒤 남은 서버", typeof (await status(`127.0.0.2:${PORT}`)), "string");
   }
 }
 
@@ -69,10 +69,11 @@ try {
 
   await withServer([join(ROOT, "scripts/admin.ts"), "start", "-p", String(PORT)], env, 303, async () => {
     expect("다른 Host", await status("evil.example"), 403);
-    expect("로그인 없는 쓰기", await status(`127.0.0.1:${PORT}`, "POST"), 401);
-    expect("로그인 없는 다른 경로", await status(`127.0.0.1:${PORT}`, "GET", "127.0.0.1", "/_next/data/x.json"), 401);
+    expect("로그인 없는 쓰기", await status(`127.0.0.2:${PORT}`, "POST"), 401);
+    expect("공개 서비스 주소(127.0.0.1)에서는 닫힘", typeof (await status(`127.0.0.2:${PORT}`, "GET", "127.0.0.1")), "string");
+    expect("로그인 없는 다른 경로", await status(`127.0.0.2:${PORT}`, "GET", "127.0.0.2", "/_next/data/x.json"), 401);
     for (const address of Object.values(networkInterfaces()).flat().filter((a) => a && a.family === "IPv4" && !a.internal).map((a) => a!.address)) {
-      expect(`${address}에서의 접속`, typeof (await status(`127.0.0.1:${PORT}`, "GET", address)), "string");
+      expect(`${address}에서의 접속`, typeof (await status(`127.0.0.2:${PORT}`, "GET", address)), "string");
     }
     const browser = await chromium.launch();
     try {
@@ -95,8 +96,8 @@ try {
 
   // 관문 없이 Next.js를 직접 띄우면 모두 거절한다.
   const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
-  await withServer([next, "start", "admin", "-H", "127.0.0.1", "-p", String(PORT)], env, 403, async () => {
-    expect("직접 실행의 쓰기", await status(`127.0.0.1:${PORT}`, "POST"), 403);
+  await withServer([next, "start", "admin", "-H", "127.0.0.2", "-p", String(PORT)], env, 403, async () => {
+    expect("직접 실행의 쓰기", await status(`127.0.0.2:${PORT}`, "POST"), 403);
   });
 } finally {
   rmSync(dir, { recursive: true, force: true });

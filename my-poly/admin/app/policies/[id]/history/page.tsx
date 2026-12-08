@@ -2,14 +2,14 @@
 import { notFound } from "next/navigation";
 import { policyDetail } from "../../../../server/repository.ts";
 import { HistoryTable } from "../../../history/Table.tsx";
-import { differences } from "../parts.tsx";
+import { Differences, differences } from "../parts.tsx";
 
 export const dynamic = "force-dynamic";
 
 export default async function PolicyHistory({ params }: { params: Promise<{ id: string }> }) {
   const detail = await policyDetail((await params).id);
   if (!detail) notFound();
-  const changes = detail.draft ? differences(detail.current, detail.draft.content) : [];
+  const changes = detail.draft ? differences(detail.current, detail.draft.content, detail.regions) : [];
   return (
     <>
       <h1>검수·변경 이력</h1>
@@ -17,10 +17,7 @@ export default async function PolicyHistory({ params }: { params: Promise<{ id: 
       {changes.length > 0 && (
         <section className="card scroll" aria-labelledby="open">
           <h2 id="open">진행 중인 초안의 변경 (전 → 후)</h2>
-          <table>
-            <thead><tr><th>항목</th><th>공개본</th><th>초안</th></tr></thead>
-            <tbody>{changes.map((c) => <tr key={c.label}><td>{c.label}</td><td>{c.before}</td><td>{c.after}</td></tr>)}</tbody>
-          </table>
+          <Differences changes={changes} />
         </section>
       )}
       <HistoryTable entries={detail.history} />

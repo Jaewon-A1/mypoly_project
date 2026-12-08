@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { scramVerifier } from "../../scripts/db/local.ts";
+import { container, target } from "../../scripts/db/target.ts";
 
 const OWNER = process.env.SUPABASE_TEST_DB_URL!;
 // 로컬 이미지의 슈퍼유저. 로그 설정을 바꿀 수 있는지 시험할 때만 쓴다.
@@ -11,7 +12,7 @@ const SUPER = OWNER.replace("//postgres:", "//supabase_admin:");
 const PASSWORD = randomBytes(16).toString("hex");
 const PLAIN = "mypoly_log_plain";
 const QUIET = "mypoly_log_quiet";
-const url = (role: string, password = PASSWORD) => `postgresql://${role}:${password}@127.0.0.1:54322/postgres`;
+const url = (role: string, password = PASSWORD) => `postgresql://${role}:${password}@127.0.0.1:${target.dbPort}/postgres`;
 const marker = () => `MARK${randomBytes(8).toString("hex")}`;
 
 async function connect(target: string) {
@@ -21,7 +22,7 @@ async function connect(target: string) {
 }
 
 function serverLog(): string {
-  const r = spawnSync("docker", ["logs", "--since", "2m", "supabase_db_my-poly"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync("docker", ["logs", "--since", "2m", container("db")], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   expect(r.status).toBe(0);
   return r.stdout + r.stderr;
 }
@@ -114,15 +115,15 @@ test("KI-51 남는 한계: 형식에 맞는 값도 제약 함수의 오류 문�
 });
 
 test("KI-51 접속 풀러의 로그에는 실패한 값이 남지 않는다", async () => {
-  const writer = await connect(url(PLAIN).replace(`${PLAIN}:`, `${PLAIN}.pooler-dev:`).replace(":54322/", ":54329/"));
+  const writer = await connect(url(PLAIN).replace(`${PLAIN}:`, `${PLAIN}.pooler-dev:`).replace(`:${target.dbPort}/`, `:${target.poolerPort}/`));
   const m = marker();
   await fail(writer.query(literal(m)));
   await writer.end();
   await logAfter(owner);
-  for (const container of ["supabase_pooler_my-poly", "supabase_kong_my-poly", "supabase_rest_my-poly"]) {
-    const r = spawnSync("docker", ["logs", "--since", "2m", container], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  for (const name of [container("pooler"), container("kong"), container("rest")]) {
+    const r = spawnSync("docker", ["logs", "--since", "2m", name], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     expect(r.status).toBe(0);
-    expect(linesWith(r.stdout + r.stderr, m), container).toEqual([]);
+    expect(linesWith(r.stdout + r.stderr, m), name).toEqual([]);
   }
 });
 

@@ -3,11 +3,12 @@ import { spawnSync } from "node:child_process";
 import pg from "pg";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { readerUrl } from "../../scripts/db/local.ts";
+import { container } from "../../scripts/db/target.ts";
 import { createDbRepository } from "../../src/server/repositories/db.ts";
 import { createPgStore, createPool } from "../../src/server/repositories/pg.ts";
 
 const OWNER = process.env.SUPABASE_TEST_DB_URL!;
-const CONTAINER = "supabase_db_my-poly";
+const CONTAINER = container("db");
 // 데이터를 바꾸는 시험이므로 다른 시험과 나누어, 복제한 데이터베이스에서 실행한다.
 const WORK = "mypoly_ops_check";
 const RESTORED = "mypoly_restore_check";

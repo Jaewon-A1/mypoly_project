@@ -1,9 +1,10 @@
 // 데이터를 바꾸는 시험용: 로컬 Supabase의 mypoly 스키마를 새 데이터베이스에 복제한다.
 import { spawnSync } from "node:child_process";
 import pg from "pg";
+import { container } from "../../scripts/db/target.ts";
 
 const OWNER = () => process.env.SUPABASE_TEST_DB_URL!;
-const CONTAINER = "supabase_db_my-poly";
+const CONTAINER = container("db");
 
 function docker(args: string[], input?: Buffer): Buffer {
   const r = spawnSync("docker", args, { input, maxBuffer: 64 * 1024 * 1024 });

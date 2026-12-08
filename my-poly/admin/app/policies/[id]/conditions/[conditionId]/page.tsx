@@ -2,7 +2,9 @@
 import { notFound } from "next/navigation";
 import { policyDetail } from "../../../../../server/repository.ts";
 import { ActionForm } from "../../../../ActionForm.tsx";
-import { CONSTRAINT, KIND, LevelBadge, REVIEW_RESULT, when } from "../../../../ui.tsx";
+import { ConditionValue } from "../../../../ConditionValue.tsx";
+import { EvidenceEditor } from "../../../../EvidenceEditor.tsx";
+import { CONSTRAINT, KIND, LevelBadge, REVIEW_RESULT, valueText, when } from "../../../../ui.tsx";
 import { Original } from "../../parts.tsx";
 
 export const dynamic = "force-dynamic";
@@ -15,8 +17,7 @@ export default async function Condition({ params }: { params: Promise<{ id: stri
   if (!detail || !shown || !condition) notFound();
   const { draft } = detail;
   const evidence = shown.evidence.filter((e) => e.node_id === condition.node_id).sort((a, b) => a.position - b.position);
-  const first = evidence[0];
-  const found = Boolean(detail.original && evidence.length && evidence.every((e) => Object.values(detail.original!).some((v) => v.includes(e.quote))));
+  const found = Boolean(evidence.length && evidence.every((e) => detail.original?.[e.source_field]?.includes(e.quote)));
   const review = detail.reviews.find((r) => r.conditionId === condition.condition_id);
   const ref = draft && { draftId: draft.id, version: draft.version };
   const key = draft ? `${draft.id}-${draft.version}` : "none";
@@ -27,8 +28,10 @@ export default async function Condition({ params }: { params: Promise<{ id: stri
       <p className="sub">
         {shown.policy.title} · <a href={`/policies/${id}`}>비교 화면으로</a><br />
         <LevelBadge level={condition.verification_level} /> {condition.role === "exclusion" ? "제외 대상" : "신청 자격"} · {CONSTRAINT[condition.constraint_state!]}
-        {draft && <> · 초안 버전 {draft.version} (공개본 개정 {draft.baseRevision} 기준)</>}
+        {draft && <> · 초안 버전 {draft.version} (공개본 개정 {draft.baseRevision} 기준)</>}<br />
+        지금 값: <b>{valueText(condition, detail.regions)}</b>
       </p>
+      {draft?.sourceStale && <div className="card alert" role="alert"><span className="b err">✕ 원문이 바뀌었어요</span> 이 초안에서는 승인할 수 없어요. 비교 화면에서 버리고 새로 만들어 주세요.</div>}
       {!draft && <div className="card"><p>초안이 없어 검수하거나 고칠 수 없어요. <a href={`/policies/${id}`}>비교 화면에서 초안을 만들어 주세요.</a></p></div>}
 
       <div className="two">
@@ -61,11 +64,9 @@ export default async function Condition({ params }: { params: Promise<{ id: stri
                 <h2 id="value">조건 수정</h2>
                 <ActionForm label="조건 수정" action={{ type: "save", policyId: id, ...ref }} submit="초안에 수정 저장" version={key} done="초안에 저장했어요. 고친 조건은 다시 승인해야 해요.">
                   <input type="hidden" name="condition.conditionId" value={condition.condition_id!} />
-                  <label>상태<select name="condition.constraintState" defaultValue={condition.constraint_state!}>{Object.entries(CONSTRAINT).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
-                  <label>값 (JSON)<textarea name="condition.value" rows={4} defaultValue={condition.value ? JSON.stringify(condition.value, null, 1) : ""} /></label>
+                  <ConditionValue prefix="condition" kind={condition.kind!} state={condition.constraint_state!} value={condition.value} regions={detail.regions} />
                   <label>조건 설명<textarea name="condition.originalText" rows={2} defaultValue={condition.original_text ?? ""} /></label>
-                  <label>근거 원문 필드<input name="condition.sourceField" defaultValue={first?.source_field ?? ""} /></label>
-                  <label>근거 문장 (원문 그대로)<textarea name="condition.quote" rows={3} defaultValue={first?.quote ?? ""} /></label>
+                  <EvidenceEditor name="condition.evidence" initial={evidence.map((e) => ({ sourceField: e.source_field, quote: e.quote }))} original={detail.original} />
                 </ActionForm>
                 <p className="sub">저장해도 공개본은 바뀌지 않아요. ‘정보 없음’은 제한이 없다는 뜻이 아니에요.</p>
               </section>

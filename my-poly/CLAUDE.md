@@ -42,7 +42,7 @@
 | Phase 5, 실제 연동, 출시 | `specs/phase5-plan.md`, `ai-integration-design.md`, `docs/release-checklist.md` |
 | 구현 단계, 기술 스택 | `specs/plan.md` |
 | 구조, DB, API, 보안 | `specs/architecture.md`, `database-design.md`(8절), `api-spec.md`, `security-spec.md`. DB 파일은 `supabase/` |
-| AI 구현 구조 | `specs/ai-architecture.md` |
+| AI 구현 구조 | `specs/ai-architecture.md`, 정책 구조화 `specs/ai-structuring-spec.md`, 평가 `evals/structuring/` |
 | 화면, 디자인 | `specs/ui-ux-spec.md`, `design-system.md`, `user-flow.md`, `wireframes.md`, 승인 시안 `docs/design/` |
 | 작업 방식, 승인, 검증 | `specs/harness-spec.md` |
 | AI 평가 | `evals/README.md`. `evals/crisis/validation.jsonl`·`independent.jsonl`은 위기 규칙을 고칠 때 열어 보지 않는다 |
@@ -95,10 +95,11 @@ node scripts/db/seed.ts  # supabase/seed.sql 다시 만들기
 npm run test:db        # PGlite로 SQL 실제 실행 (Supabase 검증 아님, docs/db-verification.md)
 npm run db:start       # 로컬 Supabase 시작 (노출 검사 포함. npx supabase start를 직접 쓰지 않음). 종료 db:stop
 npm run dev:db         # DB 모드 개발 서버
-npm run dev:admin      # 검수 앱 (127.0.0.1:3300, 로그인 필요. 먼저 admin:set-password). 공개 서비스와 분리, src/에서 admin/을 가져오지 않음
-npm run test:supabase  # 로컬 Supabase 검증 (로컬 DB를 초기화함)
-npm run test:e2e:db    # DB 모드 브라우저 검증 (로컬 DB를 초기화함)
-npm run test:e2e:admin # 검수 도구 업무 흐름 (로컬 DB를 초기화함)
+npm run dev:admin      # 검수 앱 (127.0.0.2:3300, 로그인 필요. 먼저 admin:set-password). 공개 서비스와 분리, src/에서 admin/을 가져오지 않음
+npm run test:supabase  # 로컬 Supabase 검증 (시험 전용 DB. 개발 DB를 건드리지 않음)
+npm run test:e2e:db    # DB 모드 브라우저 검증 (시험 전용 DB)
+npm run test:e2e:admin # 검수 도구 업무 흐름 (시험 전용 DB)
+npm run db:reset-dev -- delete-dev-data  # 개발 DB 삭제는 사용자 승인 뒤에만
 ```
 
 ## 보안

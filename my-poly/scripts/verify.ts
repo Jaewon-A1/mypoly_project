@@ -24,7 +24,7 @@ const steps: [string, string, boolean][] = [
   ["의존성 취약점", "check:deps", false],
 ];
 const NOT_IMPLEMENTED = [
-  "로컬 Supabase·DB 모드 브라우저 검사 (여기서는 실행 안 함. `npm run test:supabase`, `npm run test:e2e:db`, `npm run test:e2e:admin`으로 따로 실행)",
+  "로컬 Supabase·DB 모드·검수 도구 브라우저 검사 (여기서는 실행 안 함. 시험 전용 DB. `npm run test:supabase`, `npm run test:e2e:db`, `npm run test:e2e:admin`으로 따로 실행)",
   "운영 검사 (Supabase Cloud)",
   "운영 수집 경로의 저장·AI 전송 직전 권한 차단 (V-37·38: DB 게이트와 검사 함수만 테스트, 수집·AI 호출 경로 없음)",
   "실제 LLM 평가 (추출 정확도·맥락 이해·위기 인식·요약 품질). 가상 응답 평가는 단위 테스트에 포함",

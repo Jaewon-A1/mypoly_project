@@ -3,8 +3,11 @@ import { notFound } from "next/navigation";
 import { policyDetail } from "../../../server/repository.ts";
 import { CHECKLIST } from "../../../checklist.ts";
 import { ActionForm } from "../../ActionForm.tsx";
-import { CONSTRAINT, DraftBadge, KIND, LevelBadge, PERIOD, PERMISSION, PublishBadge } from "../../ui.tsx";
-import { Conditions, differences, Original } from "./parts.tsx";
+import { ConditionValue } from "../../ConditionValue.tsx";
+import { EvidenceEditor } from "../../EvidenceEditor.tsx";
+import { DraftBadge, KIND, LevelBadge, PERIOD, PERMISSION, PublishBadge, when } from "../../ui.tsx";
+import { Conditions, Differences, differences, Original } from "./parts.tsx";
+import { Structure } from "./Structure.tsx";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +22,11 @@ export default async function Policy({ params }: { params: Promise<{ id: string 
   const unconfirmed = leaves.filter((c) => c.verification_level! < 4);
   const ref = draft && { draftId: draft.id, version: draft.version };
   const key = draft ? `${draft.id}-${draft.version}-${draft.state}` : `none-${revision}`;
-  const changes = draft ? differences(current, draft.content) : [];
+  const changes = draft ? differences(current, draft.content, detail.regions) : [];
+  // 진행률: 이 초안에서 검수 결과를 남겼거나 L4인 조건
+  const reviewedIds = new Set(detail.reviews.map((r) => r.conditionId));
+  const checked = leaves.filter((c) => c.verification_level === 4 || reviewedIds.has(c.condition_id!)).length;
+  const latest = detail.sourceChanges[0];
   const visible = publishState === "published" && source.publishable;
   const blocked = !source.publishable;
 
@@ -35,6 +42,18 @@ export default async function Policy({ params }: { params: Promise<{ id: string 
       {draft?.stale && (
         <div className="card alert" role="alert">
           <span className="b err">✕ 낡은 초안</span> 초안을 만든 뒤 공개본이 바뀌었어요(초안 기준 {draft.baseRevision}, 지금 {revision}). 게시할 수 없으니 버리고 새로 만들어 주세요.
+        </div>
+      )}
+      {draft?.sourceStale && (
+        <div className="card alert" role="alert">
+          <span className="b err">✕ 원문이 바뀌었어요</span> 이 초안은 이전 원문을 보고 만든 것이라 승인·검수 완료·게시를 할 수 없어요. 버리고 새로 만들어 다시 검수해 주세요.
+        </div>
+      )}
+      {latest && p.review_status === "needs_rereview" && (
+        <div className="card alert">
+          <span className="b warn">! 재검수 필요</span> {when(latest.at)} 원문 변경: {latest.fields.join(", ")}
+          {latest.invalid.length > 0 && <> · 근거가 사라진 조건 {latest.invalid.join(", ")}</>}
+          {latest.held && <> · 안전을 위해 공개를 보류했어요</>}
         </div>
       )}
       {!draft && (
@@ -53,7 +72,12 @@ export default async function Policy({ params }: { params: Promise<{ id: string 
             <dt>신청 기간</dt><dd>{PERIOD[p.apply_period_type]}{(p.apply_start || p.apply_end) && ` · ${p.apply_start ?? "시작일 미확인"} ~ ${p.apply_end ?? "마감일 미확인"}`}</dd>
             <dt>신청 방법</dt><dd>{p.apply_method ?? "확인되지 않았어요"}</dd>
           </dl>
-          <Conditions content={shown} policyId={id} />
+          <p>조건 <b>{leaves.length}</b>개 · 승인(L4) {leaves.length - unconfirmed.length}개 · 확인 안 됨 {unconfirmed.length}개</p>
+          {draft && leaves.length > 0 && (
+            <label>검수 진행률 {checked}/{leaves.length}<progress value={checked} max={leaves.length} style={{ width: "100%" }} /></label>
+          )}
+          <Conditions content={shown} policyId={id} regions={detail.regions} original={detail.original}
+            tools={ref ? (node) => <Structure node={node} content={shown} base={{ policyId: id, ...ref }} version={key} /> : undefined} />
         </section>
       </div>
 
@@ -80,24 +104,16 @@ export default async function Policy({ params }: { params: Promise<{ id: string 
               <h2 id="add">빠진 조건 추가</h2>
               <ActionForm label="조건 추가" action={{ type: "save", policyId: id, ...ref }} submit="조건 추가" version={key} done="조건을 추가했어요. 승인 전이라 확정된 조건이 아니에요.">
                 <label>구분<select name="added.role"><option value="required">신청 자격</option><option value="exclusion">제외 대상</option></select></label>
-                <label>종류<select name="added.kind">{Object.entries(KIND).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
-                <label>상태<select name="added.constraintState" defaultValue="text_only">{Object.entries(CONSTRAINT).map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
-                <label>값 (JSON, 없으면 비움)<textarea name="added.value" rows={2} /></label>
+                <ConditionValue prefix="added" kind="age" state="text_only" value={null} regions={detail.regions} selectKind />
                 <label>조건 설명<input name="added.originalText" /></label>
-                <label>근거 원문 필드<input name="added.sourceField" /></label>
-                <label>근거 문장 (원문 그대로)<textarea name="added.quote" rows={2} /></label>
+                <EvidenceEditor name="added.evidence" initial={[]} original={detail.original} />
               </ActionForm>
             </section>
           </div>
 
           <section className="card scroll" aria-labelledby="diff">
             <h2 id="diff">공개본과 초안의 차이 ({changes.length}건)</h2>
-            {changes.length === 0 ? <p>내용 차이가 없어요.</p> : (
-              <table>
-                <thead><tr><th>항목</th><th>공개본</th><th>초안</th></tr></thead>
-                <tbody>{changes.map((c) => <tr key={c.label}><td>{c.label}</td><td>{c.before}</td><td>{c.after}</td></tr>)}</tbody>
-              </table>
-            )}
+            <Differences changes={changes} />
           </section>
 
           <div className="two">
@@ -135,7 +151,7 @@ export default async function Policy({ params }: { params: Promise<{ id: string 
                 <dt>바뀌는 것</dt><dd>{publishState === "published" ? `공개본 교체 (차이 ${changes.length}건)` : "처음 공개하거나 다시 공개해요"}</dd>
               </dl>
               <ActionForm label="게시 승인" action={{ type: "approve", ...ref, revision }} submit="게시 승인" tone="primary" version={key}
-                disabled={draft.state !== "reviewed" || draft.stale || blocked} done="게시를 승인했어요.">
+                disabled={draft.state !== "reviewed" || draft.stale || draft.sourceStale || blocked} done="게시를 승인했어요.">
                 <label className="check"><input type="checkbox" name="confirm" required /> 위 내용을 사용자에게 공개하는 것을 승인해요.</label>
               </ActionForm>
               <h3>초안 버리기</h3>

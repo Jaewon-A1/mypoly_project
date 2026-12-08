@@ -57,7 +57,7 @@ npm run build && npm run screenshots   # 360·768·1280 화면 캡처 → screen
 
 ```bash
 npm run admin:set-password   # 처음 한 번. 터미널에서 직접 입력 (12자 이상)
-npm run dev:admin      # http://127.0.0.1:3300  (localhost 주소는 거절)
+npm run dev:admin      # http://127.0.0.2:3300  (공개 앱과 다른 주소: 관리자 쿠키 분리)
 npm run build && npm run build:admin && npm run check:separation
 ```
 
@@ -89,7 +89,7 @@ npm run db:stop         # 종료. 데이터는 Docker 볼륨에 남고 컨테이
 
 ### 실제 DB 테스트
 
-> **주의: 아래 두 명령은 `supabase db reset`으로 로컬 DB를 지우고 다시 만듭니다.** 로컬 DB에 남길 데이터가 있으면 실행하지 마세요. `npx supabase stop --no-backup`과 `npx supabase db reset`도 데이터를 지웁니다.
+> 자동 시험은 **시험 전용 DB**(`my-poly-test`)를 만들어 쓰고 지웁니다. 개발 DB는 건드리지 않습니다. 개발 DB를 비우는 명령은 `npm run db:reset-dev -- delete-dev-data`이며, `npx supabase db reset`·`stop --no-backup`을 직접 실행하면 확인 없이 지워집니다.
 
 ```bash
 npm run test:supabase   # SQL·권한·로그·동시성·백업 복구
