@@ -2,6 +2,7 @@
 import pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { scramVerifier } from "../../scripts/db/local.ts";
+import { draftContent } from "./approval-fixture.ts";
 import { type Clone, cloneDatabase } from "./clone.ts";
 
 const WRITER = "mypoly_race_writer";
@@ -44,7 +45,8 @@ beforeEach(async () => {
   await owner.query("begin");
   await owner.query(`insert into mypoly.policy_conditions select * from jsonb_populate_record(null::mypoly.policy_conditions, $1)
     on conflict (policy_id, node_id) do nothing`, [JSON.stringify(original)]);
-  await owner.query("update mypoly.policies set eligibility_completeness = 'unknown', review_status = 'done' where id = $1", [policyId]);
+  // 쓰기 역할은 공개 중인 정책을 직접 고칠 수 없으므로(KI-58) 보류 상태에서 경쟁 상태를 시험한다.
+  await owner.query("update mypoly.policies set eligibility_completeness = 'unknown', review_status = 'done', publish_state = 'held' where id = $1", [policyId]);
   await owner.query("delete from mypoly.policy_conditions where policy_id = $1 and node_id like 'race%'", [policyId]);
   await owner.query("update mypoly.policy_conditions set verification_level = 4, constraint_state = 'specified' where policy_id = $1 and node_id = $2", [policyId, nodeId]);
   await owner.query("update mypoly.policy_conditions set verification_level = 4 where policy_id = $1 and node_type = 'condition'", [policyId]);
@@ -221,5 +223,74 @@ describe("검수 쓰기 절차 (lock_policy로 시작하고 읽었던 번호를 
     for (const sql of ["update mypoly.policy_revisions set revision = 0", "delete from mypoly.policy_revisions", "insert into mypoly.policy_revisions (policy_id) values ('x')"]) {
       await expect(client.query(sql), sql).rejects.toMatchObject({ code: "42501" });
     }
+  });
+});
+
+describe("KI-58 게시 승인의 동시 실행", () => {
+  const PUBLISHER = "mypoly_race_publisher";
+  beforeAll(async () => {
+    await owner.query(`drop role if exists ${PUBLISHER}`);
+    await owner.query(`create role ${PUBLISHER} login password '${scramVerifier(PASSWORD)}'`);
+    await owner.query(`grant mypoly_editor, mypoly_reviewer, mypoly_publisher to ${PUBLISHER}`);
+  });
+  afterAll(async () => {
+    await db.admin(`drop role if exists ${PUBLISHER}`);
+  });
+
+  const connectPublisher = async () => {
+    const client = await db.connect(PUBLISHER, PASSWORD);
+    writers.push(client);
+    return client;
+  };
+  const state = async () => (await owner.query("select publish_state as s, title from mypoly.policies where id = $1", [policyId])).rows[0] as { s: string; title: string };
+  /** 검수까지 끝난 초안을 만든다. */
+  async function reviewedDraft(client: pg.Client) {
+    await owner.query("update mypoly.policy_drafts set state = 'discarded' where policy_id = $1 and state in ('draft', 'submitted', 'reviewed')", [policyId]);
+    const content = await draftContent(owner, policyId, "[가상] 동시 게시");
+    const rev = Number((await owner.query("select mypoly.lock_policy($1) as r", [policyId])).rows[0].r);
+    const draft = Number((await client.query("select mypoly.create_draft($1, $2, $3, 'editor-test') as d", [policyId, rev, JSON.stringify(content)])).rows[0].d);
+    await client.query("select mypoly.submit_draft($1, 1)", [draft]);
+    await client.query("select mypoly.review_draft($1, 1, true, 'reviewer-test')", [draft]);
+    return { draft, rev, content };
+  }
+  const apply = (c: pg.Client, d: { draft: number; rev: number }) => c.query("select mypoly.apply_draft($1, 1, $2, 'publisher-test')", [d.draft, d.rev]);
+
+  /** first가 트랜잭션을 연 채로 second를 보낸 뒤 first를 커밋한다. */
+  async function overlap(first: Step, second: Step) {
+    const [a, b] = [await connectPublisher(), await connectPublisher()];
+    await a.query("begin");
+    await first(a);
+    const waiting = settle(second(b));
+    await untilSettledOrBlocked(b, waiting);
+    await a.query("commit");
+    return waiting;
+  }
+
+  test("같은 초안을 두 번 동시에 승인하면 한 번만 된다", async () => {
+    const d = await reviewedDraft(await connectPublisher());
+    expect(await overlap((c) => apply(c, d), (c) => apply(c, d))).toBe("MP409");
+    expect((await state()).s).toBe("published");
+  });
+
+  test("승인 중에 초안을 고치면 거절되고, 고친 뒤의 승인은 낡은 버전으로 거절된다", async () => {
+    const editor = await connectPublisher();
+    const d = await reviewedDraft(editor);
+    const save: Step = (c) => c.query("select mypoly.save_draft($1, 1, $2, 'editor-test')", [d.draft, JSON.stringify(d.content)]);
+    expect(await overlap((c) => apply(c, d), save)).toBe("MP422");
+    await owner.query("update mypoly.policies set publish_state = 'held' where id = $1", [policyId]);
+    const next = await reviewedDraft(editor);
+    const saveNext: Step = (c) => c.query("select mypoly.save_draft($1, 1, $2, 'editor-test')", [next.draft, JSON.stringify(next.content)]);
+    expect(await overlap(saveNext, (c) => apply(c, next))).toBe("MP409");
+    expect((await state()).s).toBe("held");
+  });
+
+  test("승인과 공개 중단이 겹치면 순서와 관계없이 중단 상태로 끝난다", async () => {
+    const stop: Step = (c) => c.query("select mypoly.stop_publication($1, 'withdrawn', '[가상] 오류', 'publisher-test')", [policyId]);
+    const first = await reviewedDraft(await connectPublisher());
+    expect(await overlap((c) => apply(c, first), stop)).toBe("ok");
+    expect((await state()).s).toBe("withdrawn");
+    const second = await reviewedDraft(await connectPublisher());
+    expect(await overlap(stop, (c) => apply(c, second))).toBe("MP409");
+    expect((await state()).s).toBe("withdrawn");
   });
 });

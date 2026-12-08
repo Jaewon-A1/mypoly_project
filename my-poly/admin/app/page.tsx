@@ -11,6 +11,7 @@ export default async function Home() {
   return (
     <main data-app="MYPOLY_ADMIN_ONLY">
       <h1>MyPoly 검수 도구 골격</h1>
+      <p><a href="/logout">로그아웃</a></p>
       <p>검수·수정·게시 기능은 없고, DB에 접속하지 않습니다.</p>
       <p>공통 모델 확인: 가상 정책 {policies.length}건 중 {valid}건이 스키마를 통과합니다.</p>
     </main>

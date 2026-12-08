@@ -21,7 +21,7 @@ export type PolicyRow = {
   source_url: string; apply_url: string | null; program_year: number | null; round: number | null;
   collected_at: string; verified_at: string; anomaly: string; eligibility_completeness: string; preferences: string[];
   review_status: string; reviewed_at: string | null; reviewer_role_id: string | null; review_reason: string | null;
-  publish_state: "published" | "held";
+  publish_state: "published" | "held" | "withdrawn";
 };
 export type CategoryRow = { policy_id: string; category_code: string; is_primary: boolean; position: number };
 export type ConditionRow = {

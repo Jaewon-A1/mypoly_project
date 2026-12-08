@@ -1,8 +1,7 @@
-// 검수 앱 실행. 항상 127.0.0.1에만 연다. 사용: npm run dev:admin [-- -p 3300], npm run start:admin
-import { spawn } from "node:child_process";
-import { createRequire } from "node:module";
+// 검수 앱 실행. 항상 127.0.0.1에만 열고 로그인 관문을 거친다. 사용: npm run dev:admin [-- -p 3300], npm run start:admin
+import { startAdmin } from "../admin/server/main.ts";
 import { adminArgs } from "./admin-args.ts";
 
-const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
-const child = spawn(process.execPath, [next, ...adminArgs(process.argv.slice(2))], { stdio: "inherit" });
-child.on("exit", (code) => process.exit(code ?? 1));
+const { mode, port } = adminArgs(process.argv.slice(2));
+Object.assign(process.env, { NODE_ENV: mode === "dev" ? "development" : "production" });
+await startAdmin(mode, port);

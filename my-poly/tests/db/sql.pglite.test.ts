@@ -21,9 +21,9 @@ const copy = (set: string) =>
    insert into mypoly.policies select * from p`;
 
 describe("Migration", () => {
-  test("21개 테이블(초기 20 + policy_revisions), 전부 RLS, 뷰·함수·인덱스·트리거 생성", async () => {
-    expect(await count(db, "pg_tables where schemaname = 'mypoly'")).toBe(21);
-    expect(await count(db, "pg_tables where schemaname = 'mypoly' and tablename = 'policy_revisions'")).toBe(1);
+  test("23개 테이블(초기 20 + 개정 번호·초안·게시 기록), 전부 RLS, 뷰·함수·인덱스·트리거 생성", async () => {
+    expect(await count(db, "pg_tables where schemaname = 'mypoly'")).toBe(23);
+    expect(await count(db, "pg_tables where schemaname = 'mypoly' and tablename in ('policy_revisions', 'policy_drafts', 'publish_events')")).toBe(3);
     expect(await count(db, "pg_tables where schemaname = 'mypoly' and not rowsecurity")).toBe(0);
     expect(await count(db, "pg_views where schemaname = 'mypoly'")).toBe(6);
     expect(await count(db, "pg_indexes where schemaname = 'mypoly' and indexname in ('policies_publish_idx','policy_one_primary_category','policy_conditions_pkey')")).toBe(3);
@@ -283,7 +283,11 @@ describe("접근 권한 (역할을 바꿔 실행)", () => {
   });
 
   test("쓰기 역할도 게이트를 우회할 수 없다", async () => {
-    await fails(copy("source_id = 'MOCK-UNCONFIRMED'").replace("create temp table p on commit drop as", "create temp table p as"), RAISED, INGEST);
+    const asTemp = (sql: string) => sql.replace("create temp table p on commit drop as", "create temp table p as");
+    // 보류로 넣어도 권한 없는 출처는 저장 게이트가 거절한다.
+    await fails(asTemp(copy("source_id = 'MOCK-UNCONFIRMED', publish_state = 'held'")), RAISED, INGEST);
+    // 게시 상태로 넣는 것은 그 전에 거절된다 (KI-58).
+    await fails(asTemp(copy("source_id = 'MOCK-UNCONFIRMED'")), "MP403", INGEST);
   });
 
   test("RLS: 정책이 없는 역할은 SELECT 권한을 받아도 한 행도 보지 못한다", async () => {

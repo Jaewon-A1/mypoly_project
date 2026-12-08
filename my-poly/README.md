@@ -56,11 +56,12 @@ npm run build && npm run screenshots   # 360·768·1280 화면 캡처 → screen
 ### 검수 앱 골격 (내부 전용)
 
 ```bash
+npm run admin:set-password   # 처음 한 번. 터미널에서 직접 입력 (12자 이상)
 npm run dev:admin      # http://127.0.0.1:3300  (localhost 주소는 거절)
 npm run build && npm run build:admin && npm run check:separation
 ```
 
-로그인·DB 접속·수정·게시 기능이 없는 골격입니다. 배포하지 않습니다.
+로그인만 있고 DB 접속·수정·게시 기능은 없습니다. 배포하지 않습니다. 비밀번호 검증값은 `%LOCALAPPDATA%\MyPoly\admin\`에 저장되며, 잊었으면 설정 명령을 다시 실행합니다. 쿠키가 섞이지 않게 공개 앱은 `localhost` 주소로 여세요.
 
 ### 로컬 DB 보안 (처음 한 번)
 

@@ -24,7 +24,7 @@ export async function supabaseDb(adminUrl: string): Promise<PGlite> {
 
   const handle = {
     exec: async (sql: string) => void (await client.query(sql)),
-    query: async (sql: string) => client.query(sql),
+    query: async (sql: string, params?: unknown[]) => client.query(sql, params),
   };
   return {
     ...handle,

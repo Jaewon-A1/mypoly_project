@@ -19,7 +19,7 @@ const steps: [string, string, boolean][] = [
   ["ESLint", "lint", false],
   ["빌드", "build", false],
   ["관리자 앱 골격 빌드", "build:admin", false],
-  ["공개·관리자 빌드 분리 (경로·코드·바인딩)", "check:separation", false],
+  ["공개·관리자 분리와 관리자 로그인 (경로·코드·바인딩·브라우저)", "check:separation", false],
   ["E2E (화면 흐름·axe·반응형)", "test:e2e", false],
   ["의존성 취약점", "check:deps", false],
 ];

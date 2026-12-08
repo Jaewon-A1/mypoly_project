@@ -12,6 +12,7 @@
     "dev:db": "node scripts/db/dev.ts",
     "dev:admin": "node scripts/admin.ts dev",
     "start:admin": "node scripts/admin.ts start",
+    "admin:set-password": "node admin/server/set-password.ts",
     "build": "next build",
     "build:admin": "next build admin",
     "start": "next start",

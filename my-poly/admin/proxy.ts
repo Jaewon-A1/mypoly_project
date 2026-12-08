@@ -1,8 +1,8 @@
-// 골격의 기본 거절. 인증은 아직 없다 (TK-602). 그래서 이 앱은 데이터를 읽거나 바꾸지 않는다.
+// 2차 방어. 1차는 admin/server/gate.ts의 로그인 확인이다. 이 앱에는 아직 데이터를 읽거나 바꾸는 기능이 없다.
 import { NextResponse, type NextRequest } from "next/server";
-import { rejectReason } from "./guard.ts";
+import { GATE_HEADER, GATE_SECRET_ENV, rejectReason } from "./guard.ts";
 
 export function proxy(request: NextRequest) {
-  const status = rejectReason(request.method, request.headers.get("host"));
+  const status = rejectReason(request.method, request.headers.get("host"), request.headers.get(GATE_HEADER), process.env[GATE_SECRET_ENV]);
   return status ? new NextResponse(null, { status }) : NextResponse.next();
 }
