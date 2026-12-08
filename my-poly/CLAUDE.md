@@ -105,4 +105,4 @@ npm run test:e2e:db    # DB 모드 브라우저 검증 (로컬 DB를 초기화�
 
 ## 현재 상태
 
-Implement 단계. Phase 5-1(DB) 핵심 구현 완료, 잔여 검증·검수 시스템 설계 검토 대기. AI 상담은 서버에서 기본 꺼짐이며 KI-34와 전문가 검토 전에는 공개하지 않는다. 실제 데이터·외부 DB·실제 AI는 승인 전이다. 최신 상태는 `docs/progress.md`를 따른다.
+Implement 단계. Phase 5-1(DB) 핵심 구현 완료. 로컬 검수 앱(`specs/review-system-spec.md`)은 설계만, 구현 승인 전. AI 상담은 서버에서 기본 꺼짐이며 KI-34와 전문가 검토 전에는 공개하지 않는다. 실제 데이터·외부 DB·실제 AI는 승인 전이다. 최신 상태는 `docs/progress.md`를 따른다.

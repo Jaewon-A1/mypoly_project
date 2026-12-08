@@ -1,7 +1,7 @@
 // SQL 실제 실행 검증 (PGlite). 로컬 Supabase나 운영 환경의 검증이 아니다.
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { attempt, count, freshDb, MIGRATION, rows, SEED } from "./pglite.ts";
+import { attempt, count, freshDb, MIGRATIONS, rows, SEED } from "./pglite.ts";
 
 let db: PGlite;
 beforeAll(async () => { db = await freshDb({ seed: true }); }, 60_000);
@@ -21,8 +21,9 @@ const copy = (set: string) =>
    insert into mypoly.policies select * from p`;
 
 describe("Migration", () => {
-  test("20개 테이블, 전부 RLS, 뷰·함수·인덱스·트리거 생성", async () => {
-    expect(await count(db, "pg_tables where schemaname = 'mypoly'")).toBe(20);
+  test("21개 테이블(초기 20 + policy_revisions), 전부 RLS, 뷰·함수·인덱스·트리거 생성", async () => {
+    expect(await count(db, "pg_tables where schemaname = 'mypoly'")).toBe(21);
+    expect(await count(db, "pg_tables where schemaname = 'mypoly' and tablename = 'policy_revisions'")).toBe(1);
     expect(await count(db, "pg_tables where schemaname = 'mypoly' and not rowsecurity")).toBe(0);
     expect(await count(db, "pg_views where schemaname = 'mypoly'")).toBe(6);
     expect(await count(db, "pg_indexes where schemaname = 'mypoly' and indexname in ('policies_publish_idx','policy_one_primary_category','policy_conditions_pkey')")).toBe(3);
@@ -37,7 +38,7 @@ describe("Migration", () => {
   }, 60_000);
 
   test("이미 적용한 DB에 다시 실행하면 거절되고 아무것도 바뀌지 않는다", async () => {
-    await expect(db.exec(MIGRATION)).rejects.toThrow(/already exists/);
+    await expect(db.exec(MIGRATIONS[0]!)).rejects.toThrow(/already exists/);
     await db.exec("rollback");
     expect(await count(db, "mypoly.policies")).toBe(51);
   });

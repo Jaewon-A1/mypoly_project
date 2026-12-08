@@ -176,7 +176,7 @@ flowchart LR
 |---|---|---|
 | 추출기 | `ingestion/structuring/` | LLM 인터페이스. 상담 모듈과 키·한도 분리 |
 | 검증기 | `ingestion/structuring/validate` | 규칙만 |
-| 검수 적용 | `ingestion/reviews` | 검수 파일 |
+| 검수 적용 | `admin/` (미구현, review-system-spec) | 초안 → 게시 승인 |
 
 매칭 엔진은 AI를 부르지 않고 저장된 조건과 검증 상태만 읽는다. 추출 실패 시 L1 데이터로 계속한다.
 

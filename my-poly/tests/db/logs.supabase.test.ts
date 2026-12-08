@@ -105,6 +105,27 @@ test("KI-51 남는 한계: 형 변환 오류는 입력값이 오류 문장 자�
   await writer.end();
 });
 
+test("KI-51 남는 한계: 형식에 맞는 값도 제약 함수의 오류 문장에 실린다", async () => {
+  const writer = await connect(url(QUIET));
+  const m = marker();
+  await fail(writer.query("insert into mypoly.policy_reviews (policy_id, action, reviewer_role) values ($1, 'approve', 'reviewer-test')", [m]));
+  expect(kinds(await logAfter(owner), m)).toEqual(["ERROR"]);
+  await writer.end();
+});
+
+test("KI-51 접속 풀러의 로그에는 실패한 값이 남지 않는다", async () => {
+  const writer = await connect(url(PLAIN).replace(`${PLAIN}:`, `${PLAIN}.pooler-dev:`).replace(":54322/", ":54329/"));
+  const m = marker();
+  await fail(writer.query(literal(m)));
+  await writer.end();
+  await logAfter(owner);
+  for (const container of ["supabase_pooler_my-poly", "supabase_kong_my-poly", "supabase_rest_my-poly"]) {
+    const r = spawnSync("docker", ["logs", "--since", "2m", container], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    expect(r.status).toBe(0);
+    expect(linesWith(r.stdout + r.stderr, m), container).toEqual([]);
+  }
+});
+
 test("비밀번호: 평문 DDL은 로그에 남고, SCRAM 검증값을 보내면 원문이 남지 않는다", async () => {
   const plain = marker();
   const hidden = marker();

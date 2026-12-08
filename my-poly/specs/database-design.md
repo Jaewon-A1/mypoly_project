@@ -182,7 +182,7 @@ erDiagram
 
 ## 6. 검수 데이터
 
-관리자 화면은 요구사항에 없다. 검수 결과(`complete`, 조건 구조화)와 직접 등록은 저장소의 검수 파일로 관리하고 수집 작업이 적용하는 방식을 제안한다. 변경 이력이 Git에 남는다. (PQ-5)
+(2026-12-08 변경, D-87) 검수 파일 방식 대신 로컬 전용 검수 앱을 쓴다. 초안 테이블과 역할은 [review-system-spec 7절](review-system-spec.md)이며 아직 만들지 않았다.
 
 ## 7. 변경 관리
 
@@ -226,7 +226,7 @@ erDiagram
   policies ||--o{ duplicate_candidates : similar
 ```
 
-`environment`(단일 행), `source_region_map`, `policy_change_log`, `deletion_requests`(삭제 요청·결과) 포함 20개. **사용자 프로필·서술·상담·민감정보 테이블은 없다.**
+`environment`(단일 행), `source_region_map`, `policy_change_log`, `deletion_requests`(삭제 요청·결과) 포함 20개와, 후속 Migration의 `policy_revisions`(정책별 개정 번호) 1개. **사용자 프로필·서술·상담·민감정보 테이블은 없다.**
 
 ### 8.3 강제 규칙 (DB)
 
@@ -239,6 +239,7 @@ erDiagram
 | 보류 정책과, **수집·저장·가공·게시** 중 하나라도 없는 출처는 비공개 | `published_*` 뷰, 저장소(`canServe`) |
 | `complete`는 검수 완료 + 모든 조건 L4 | CHECK + 지연 트리거 |
 | 구조화 조건에는 근거 | 지연 트리거 |
+| 겹친 트랜잭션도 위 두 규칙을 지킴 | 정책·조건·근거 변경 전에 `policy_revisions` 행 갱신 (KI-52). 검수 저장은 `lock_policy`로 시작 |
 | 가상·실제 혼합 금지 | 트리거 |
 | 변경·권한 이력 | 정의자 권한 트리거만 기록. 검수 기록은 추가만 |
 | 데이터가 있는 DB의 환경 종류 고정 | 트리거 |
@@ -278,6 +279,7 @@ erDiagram
 | 날짜 | 내용 |
 |---|---|
 | 2026-12-07 | 초안 작성 |
+| 2026-12-08 | 개정 번호 Migration (D-86), 검수 방식 변경 (D-87) |
 | 2026-12-07 | 8절 Phase 5-1 구현 기준 (D-78) |
 | 2026-12-07 | PGlite 실행 검증 반영: 공개 조건, 쓰기 역할 제한, 이력 보존 (D-79~81) |
 | 2026-12-07 | 네 권한 게이트, 삭제 절차, 근거 출처 강제, 역할 분리 설계 (D-80~83) |

@@ -1,12 +1,14 @@
 // PGlite(WASM PostgreSQL)로 Migration과 Seed를 실제 실행하는 시험 도구. 운영 DB가 아니다.
 import { PGlite } from "@electric-sql/pglite";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { supabaseDb } from "./supabase.ts";
 import type { PolicyStore } from "../../src/server/repositories/db.ts";
 import type { Snapshot } from "../../src/server/repositories/rows.ts";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-export const MIGRATION = read("supabase/migrations/20261207000000_init.sql");
+// 파일 이름 순서가 적용 순서다.
+export const MIGRATIONS = readdirSync(new URL("../../supabase/migrations/", import.meta.url)).filter((f) => f.endsWith(".sql")).sort()
+  .map((f) => read(`supabase/migrations/${f}`));
 export const SEED = read("supabase/seed.sql");
 
 /** Supabase가 미리 만들어 두는 역할을 흉내 낸다. 실제 Supabase의 기본 권한·인증은 재현하지 않는다. */
@@ -17,7 +19,7 @@ export async function freshDb(options: { seed?: boolean } = {}): Promise<PGlite>
   const url = process.env.SUPABASE_TEST_DB_URL;
   const db = url ? await supabaseDb(url) : await PGlite.create();
   if (!url) await db.exec(SUPABASE_LIKE);
-  await db.exec(MIGRATION);
+  for (const migration of MIGRATIONS) await db.exec(migration);
   // PostgreSQL 16부터 슈퍼유저가 아닌 생성자는 SET ROLE을 따로 받아야 한다. 시험에서 역할을 바꾸기 위한 것이다.
   if (url) await db.exec("grant mypoly_reader, mypoly_ingest to current_user with inherit false, set true");
   if (options.seed) await db.exec(SEED);

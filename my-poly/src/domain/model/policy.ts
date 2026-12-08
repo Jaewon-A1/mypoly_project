@@ -191,8 +191,9 @@ export const policySchema = z
     sourceUrl: httpUrlSchema,
     applyUrl: httpUrlSchema.nullable().default(null),
     sourceRefs: z.array(z.strictObject({ sourceId: z.string(), externalId: z.string().min(1) })).min(1),
-    programYear: z.number().int().nullable().default(null),
-    round: z.number().int().nullable().default(null),
+    // 범위는 DB 열 타입(smallint, integer)의 한계다. 넘는 값은 DB 오류 로그에 남기 전에 여기서 거절한다 (KI-51).
+    programYear: z.number().int().min(-32768).max(32767).nullable().default(null),
+    round: z.number().int().min(-2147483648).max(2147483647).nullable().default(null),
     collectedAt: dateSchema,
     verifiedAt: dateSchema,
     anomaly: z.enum(["none", "conflict", "stale", "unavailable"]).default("none"),

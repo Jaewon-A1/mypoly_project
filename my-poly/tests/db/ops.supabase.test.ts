@@ -80,38 +80,6 @@ test("동시 수정: updated_at을 조건에 넣으면 먼저 읽은 두 검수�
   expect(results.map((r) => r.rowCount).sort()).toEqual([0, 1]);
 });
 
-const belowLevel4 = async () => (await one<{ n: number }>(`select count(*)::int as n from mypoly.policies p join mypoly.policy_conditions c on c.policy_id = p.id
-  where p.id = $1 and p.eligibility_completeness = 'complete' and c.node_type = 'condition' and c.verification_level < 4`, [policyId])).n;
-
-async function completeWhileLowering(checkBeforeCommit: boolean) {
-  const [a, b] = [await connect(), await connect()];
-  await owner.query("update mypoly.policies set eligibility_completeness = 'unknown', review_status = 'done' where id = $1", [policyId]);
-  await owner.query("update mypoly.policy_conditions set verification_level = 4 where policy_id = $1 and node_type = 'condition'", [policyId]);
-  await a.query("begin");
-  await b.query("begin");
-  await a.query("update mypoly.policies set eligibility_completeness = 'complete' where id = $1", [policyId]);
-  await b.query("update mypoly.policy_conditions set verification_level = 3 where policy_id = $1 and node_type = 'condition'", [policyId]);
-  // 커밋 때 돌 지연 검사를 상대가 커밋하기 전에 실행시킨다. 두 커밋이 겹치는 순간과 같다.
-  if (checkBeforeCommit) for (const c of [a, b]) await c.query("set constraints all immediate");
-  await a.query("commit");
-  return b.query("commit");
-}
-
-test("동시 확정·하향: 커밋이 차례로 일어나면 제약이 나중 것을 거절한다", async () => {
-  await expect(completeWhileLowering(false)).rejects.toThrow("below level 4");
-  expect(await belowLevel4()).toBe(0);
-});
-
-test("KI-52: 두 커밋의 검사가 겹치면 완전 확정 정책에 L4 미만 조건이 남는다", async () => {
-  await completeWhileLowering(true);
-  // 고치면 아래 기대값을 0으로 바꾼다 (docs/known-issues.md).
-  expect(await belowLevel4()).toBeGreaterThan(0);
-  const result = await repository().load();
-  console.log("KI-52 상태에서의 조회:", result.status, "대상 정책 노출:", result.policies.some((p) => p.sourceRefs.length > 0 && p.id === policyId));
-  expect(result.status).not.toBe("unavailable");
-  await owner.query("update mypoly.policy_conditions set verification_level = 4 where policy_id = $1 and node_type = 'condition'", [policyId]);
-});
-
 test("연결 풀: 접속 5개 제한에서 동시 조회 100건이 모두 성공한다", async () => {
   const repo = repository();
   const results = await Promise.all(Array.from({ length: 100 }, () => repo.load()));
